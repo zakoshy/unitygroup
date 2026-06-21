@@ -6,7 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Users, Target, Rocket, Calendar, ArrowRight, ShieldCheck, Heart, Sparkles } from "lucide-react";
+import { Users, Target, Rocket, Calendar, ArrowRight, ShieldCheck, Heart, Sparkles, BookOpen } from "lucide-react";
 
 export default function LandingPage() {
   const [currentYear, setCurrentYear] = useState<number | null>(null);
@@ -56,10 +56,10 @@ export default function LandingPage() {
               src="/hero.png" 
               alt="Unity Youth Background" 
               fill 
-              className="object-cover brightness-[0.45] scale-105"
+              className="object-cover brightness-[0.5] scale-100"
               priority
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-primary/30 via-transparent to-background"></div>
+            <div className="absolute inset-0 bg-gradient-to-b from-primary/40 via-transparent to-background"></div>
           </div>
 
           <div className="container px-4 md:px-6 relative z-10 mx-auto">
@@ -71,7 +71,7 @@ export default function LandingPage() {
                 <h1 className="text-5xl font-extrabold tracking-tighter sm:text-6xl md:text-7xl lg:text-8xl text-white font-headline leading-[0.9] drop-shadow-2xl">
                   Empowering Youth <br/><span className="text-secondary">Building Future</span>
                 </h1>
-                <p className="mx-auto max-w-[800px] text-white/90 text-lg md:text-2xl font-medium leading-relaxed">
+                <p className="mx-auto max-w-[800px] text-white/90 text-lg md:text-2xl font-medium leading-relaxed drop-shadow-md">
                   Join a professional community dedicated to mentorship, financial guidance, and collaborative growth.
                 </p>
               </div>
@@ -82,7 +82,7 @@ export default function LandingPage() {
                   </Button>
                 </Link>
                 <Link href="#about">
-                  <Button size="lg" variant="outline" className="font-bold text-lg px-12 py-8 rounded-full text-white border-white border-2 bg-white/10 backdrop-blur-md hover:bg-white/20 transition-all shadow-xl">
+                  <Button size="lg" variant="outline" className="font-bold text-lg px-12 py-8 rounded-full text-white border-white border-2 bg-white/10 backdrop-blur-md hover:bg-white/20 transition-all shadow-xl opacity-100">
                     Learn More
                   </Button>
                 </Link>
@@ -92,44 +92,44 @@ export default function LandingPage() {
         </section>
 
         {/* About Section */}
-        <section id="about" className="w-full py-32 bg-white">
+        <section id="about" className="w-full py-24 md:py-32 bg-white">
           <div className="container mx-auto px-4 md:px-6">
             <div className="grid gap-16 lg:grid-cols-2 items-center">
               <div className="space-y-8">
                 <div className="space-y-4">
                   <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-[0.2em]">
-                    <Sparkles className="h-4 w-4" /> Our Identity
+                    <BookOpen className="h-4 w-4" /> Our Identity
                   </div>
-                  <h2 className="text-4xl font-extrabold font-headline text-primary sm:text-5xl tracking-tight">Who We Are</h2>
+                  <h2 className="text-4xl font-extrabold font-headline text-primary sm:text-5xl tracking-tight">Unity Youth Collective</h2>
                 </div>
                 <div className="space-y-6 text-muted-foreground text-lg leading-relaxed font-medium">
                   <p>
-                    Unity Youth Group is a professional collective of ambitious young individuals committed to excellence. Founded on the pillars of integrity and collective action, we serve as a catalyst for personal and professional transformation.
+                    Unity Youth Group is more than just an organization; it is a movement of ambitious visionaries. We provide a structured ecosystem where young professionals and students can thrive through peer-to-peer mentorship and collective investment.
                   </p>
                   <p>
-                    We provide a structured environment where members can access financial literacy workshops, leadership coaching, and community service opportunities. Our goal is to bridge the gap between potential and achievement.
+                    Our platform integrates modern financial tracking, AI-powered meeting summaries, and event management to ensure every member stays focused on their trajectory of excellence.
                   </p>
                 </div>
-                <div className="grid grid-cols-2 gap-8 pt-8">
-                  <div className="flex flex-col border-l-4 border-primary pl-4">
-                    <span className="text-4xl font-extrabold text-primary font-headline">500+</span>
-                    <span className="text-sm font-bold text-muted-foreground uppercase tracking-widest mt-1">Global Members</span>
+                <div className="grid grid-cols-2 gap-8 pt-8 border-t">
+                  <div className="flex flex-col">
+                    <span className="text-4xl font-extrabold text-primary font-headline tracking-tighter">1,200+</span>
+                    <span className="text-sm font-bold text-muted-foreground uppercase tracking-widest mt-1">Impacted Lives</span>
                   </div>
-                  <div className="flex flex-col border-l-4 border-secondary pl-4">
-                    <span className="text-4xl font-extrabold text-secondary font-headline">50+</span>
-                    <span className="text-sm font-bold text-muted-foreground uppercase tracking-widest mt-1">Workshops Yearly</span>
+                  <div className="flex flex-col">
+                    <span className="text-4xl font-extrabold text-secondary font-headline tracking-tighter">12</span>
+                    <span className="text-sm font-bold text-muted-foreground uppercase tracking-widest mt-1">Global Chapters</span>
                   </div>
                 </div>
               </div>
               <div className="relative group">
                 <div className="absolute -inset-4 bg-primary/5 rounded-[40px] transform rotate-3 transition-transform group-hover:rotate-0 duration-500"></div>
-                <div className="relative aspect-square rounded-[32px] overflow-hidden shadow-2xl border-8 border-white">
+                <div className="relative aspect-video rounded-[32px] overflow-hidden shadow-2xl border-8 border-white">
                   <Image 
                     src="https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?q=80&w=1000&auto=format&fit=crop" 
                     alt="Our community" 
                     fill 
-                    className="object-cover transition-transform duration-700 group-hover:scale-110"
-                    data-ai-hint="youth meeting"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    data-ai-hint="youth gathering"
                   />
                 </div>
               </div>
@@ -138,8 +138,12 @@ export default function LandingPage() {
         </section>
 
         {/* Vision/Mission/Motto */}
-        <section id="vision" className="w-full py-32 bg-slate-50">
+        <section id="vision" className="w-full py-24 md:py-32 bg-slate-50">
           <div className="container mx-auto px-4 md:px-6">
+             <div className="flex flex-col items-center mb-16 space-y-4">
+                <h2 className="text-3xl font-headline font-black text-primary uppercase tracking-tighter text-center">Core Pillars</h2>
+                <div className="w-20 h-1.5 bg-secondary rounded-full" />
+             </div>
             <div className="grid gap-8 md:grid-cols-3">
               <Card className="border-none shadow-xl bg-white hover:-translate-y-2 transition-all duration-300 rounded-3xl overflow-hidden group">
                 <div className="h-2 bg-primary w-full" />
@@ -178,7 +182,7 @@ export default function LandingPage() {
         </section>
 
         {/* Events Preview */}
-        <section id="events" className="w-full py-32 bg-white">
+        <section id="events" className="w-full py-24 md:py-32 bg-white">
           <div className="container px-4 md:px-6 mx-auto">
             <div className="flex flex-col items-center justify-center space-y-6 text-center mb-20">
               <div className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-xs font-bold uppercase tracking-[0.2em]">Live Calendar</div>
