@@ -9,7 +9,6 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function LandingPage() {
   const heroImage = PlaceHolderImages.find(img => img.id === 'hero');
-  const missionImage = PlaceHolderImages.find(img => img.id === 'mission');
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -35,91 +34,118 @@ export default function LandingPage() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="relative w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-primary overflow-hidden">
+        <section className="relative w-full py-20 md:py-32 lg:py-48 flex items-center justify-center overflow-hidden">
+          {/* Background Image */}
+          <div className="absolute inset-0 z-0">
+            {heroImage && (
+              <Image 
+                src={heroImage.imageUrl} 
+                alt="Youth Group" 
+                fill 
+                className="object-cover"
+                priority
+                data-ai-hint="youth empowerment"
+              />
+            )}
+            {/* Gradient Overlay for visibility */}
+            <div className="absolute inset-0 bg-primary/80 mix-blend-multiply"></div>
+            <div className="absolute inset-0 bg-gradient-to-b from-primary/40 to-primary/90"></div>
+          </div>
+
           <div className="container px-4 md:px-6 relative z-10 mx-auto">
-            <div className="flex flex-col items-center space-y-4 text-center">
-              <div className="space-y-2">
-                <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none text-white font-headline">
+            <div className="flex flex-col items-center space-y-6 text-center">
+              <div className="space-y-4 max-w-4xl">
+                <h1 className="text-4xl font-extrabold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl text-white font-headline leading-tight drop-shadow-md">
                   Empowering the Next Generation of Leaders
                 </h1>
-                <p className="mx-auto max-w-[700px] text-primary-foreground/90 md:text-xl">
-                  Unity Youth Group is dedicated to fostering growth, providing mentorship, and creating a supportive community for young visionaries.
+                <p className="mx-auto max-w-[800px] text-white/90 text-lg md:text-2xl font-medium drop-shadow-sm">
+                  Unity Youth Group is a professional platform dedicated to fostering growth, providing mentorship, and creating a supportive community for young visionaries.
                 </p>
               </div>
-              <div className="space-x-4">
+              <div className="flex flex-col sm:flex-row gap-4">
                 <Link href="/auth/signup">
-                  <Button size="lg" variant="secondary" className="font-semibold shadow-lg">
-                    Get Started <ArrowRight className="ml-2 h-4 w-4" />
+                  <Button size="lg" variant="secondary" className="font-bold text-lg px-10 py-7 shadow-xl hover:scale-105 transition-transform">
+                    Join Our Mission <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                </Link>
+                <Link href="#about">
+                  <Button size="lg" variant="outline" className="font-bold text-lg px-10 py-7 text-white border-white/40 hover:bg-white/10 backdrop-blur-sm">
+                    Learn More
                   </Button>
                 </Link>
               </div>
             </div>
           </div>
-          {/* Abstract circles */}
-          <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-[500px] h-[500px] bg-secondary/20 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-0 left-0 translate-y-1/2 -translate-x-1/2 w-[400px] h-[400px] bg-white/10 rounded-full blur-3xl"></div>
         </section>
 
         {/* Vision/Mission/Motto */}
-        <section id="about" className="w-full py-12 md:py-24 lg:py-32 bg-background mx-auto container px-4 md:px-6">
+        <section id="about" className="w-full py-16 md:py-24 bg-background mx-auto container px-4 md:px-6">
           <div className="grid gap-12 lg:grid-cols-3">
-            <Card className="border-none shadow-md bg-white hover:shadow-lg transition-shadow">
-              <CardContent className="pt-6 text-center space-y-4">
-                <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Target className="h-6 w-6 text-primary" />
+            <Card className="border-none shadow-lg bg-white hover:shadow-xl transition-shadow border-t-4 border-t-primary">
+              <CardContent className="pt-8 text-center space-y-4 pb-8">
+                <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-2">
+                  <Target className="h-7 w-7 text-primary" />
                 </div>
-                <h3 className="text-xl font-bold font-headline">Our Vision</h3>
-                <p className="text-muted-foreground">To become a global beacon of empowerment, where every young person has the resources to thrive.</p>
+                <h3 className="text-2xl font-bold font-headline">Our Vision</h3>
+                <p className="text-muted-foreground leading-relaxed">To become a global beacon of empowerment, where every young person has the resources to thrive and lead.</p>
               </CardContent>
             </Card>
-            <Card className="border-none shadow-md bg-white hover:shadow-lg transition-shadow">
-              <CardContent className="pt-6 text-center space-y-4">
-                <div className="mx-auto w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center">
-                  <Rocket className="h-6 w-6 text-secondary" />
+            <Card className="border-none shadow-lg bg-white hover:shadow-xl transition-shadow border-t-4 border-t-secondary">
+              <CardContent className="pt-8 text-center space-y-4 pb-8">
+                <div className="mx-auto w-14 h-14 rounded-2xl bg-secondary/10 flex items-center justify-center mb-2">
+                  <Rocket className="h-7 w-7 text-secondary" />
                 </div>
-                <h3 className="text-xl font-bold font-headline">Our Mission</h3>
-                <p className="text-muted-foreground">Providing mentorship, financial guidance, and a collaborative network to transform ideas into impact.</p>
+                <h3 className="text-2xl font-bold font-headline">Our Mission</h3>
+                <p className="text-muted-foreground leading-relaxed">Providing mentorship, financial guidance, and a collaborative network to transform ideas into tangible impact.</p>
               </CardContent>
             </Card>
-            <Card className="border-none shadow-md bg-white hover:shadow-lg transition-shadow">
-              <CardContent className="pt-6 text-center space-y-4">
-                <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Users className="h-6 w-6 text-primary" />
+            <Card className="border-none shadow-lg bg-white hover:shadow-xl transition-shadow border-t-4 border-t-primary">
+              <CardContent className="pt-8 text-center space-y-4 pb-8">
+                <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-2">
+                  <Users className="h-7 w-7 text-primary" />
                 </div>
-                <h3 className="text-xl font-bold font-headline">Our Motto</h3>
-                <p className="text-muted-foreground italic">"Empowerment through Unity, Progress through Purpose."</p>
+                <h3 className="text-2xl font-bold font-headline">Our Motto</h3>
+                <p className="text-muted-foreground italic font-medium">"Empowerment through Unity, Progress through Purpose."</p>
               </CardContent>
             </Card>
           </div>
         </section>
 
         {/* Events Preview */}
-        <section id="events" className="w-full py-12 md:py-24 lg:py-32 bg-muted/30">
+        <section id="events" className="w-full py-16 md:py-24 bg-muted/30">
           <div className="container px-4 md:px-6 mx-auto">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-              <h2 className="text-3xl font-bold font-headline text-primary sm:text-4xl">Upcoming Group Events</h2>
-              <p className="max-w-[700px] text-muted-foreground md:text-lg">Don't miss out on our upcoming sessions and community projects.</p>
+            <div className="flex flex-col items-center justify-center space-y-4 text-center mb-16">
+              <h2 className="text-3xl font-bold font-headline text-primary sm:text-5xl">Upcoming Sessions</h2>
+              <p className="max-w-[700px] text-muted-foreground md:text-xl font-medium">Don't miss our latest community-driven events.</p>
+              <div className="w-20 h-1.5 bg-secondary rounded-full"></div>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((i) => (
-                <Card key={i} className="overflow-hidden border-none shadow-md">
-                   <div className="aspect-video relative">
+                <Card key={i} className="overflow-hidden border-none shadow-lg hover:shadow-2xl transition-all group">
+                   <div className="aspect-video relative overflow-hidden">
                     <Image 
                       src={`https://picsum.photos/seed/event${i}/600/400`} 
                       alt="Event" 
                       fill 
-                      className="object-cover"
-                      data-ai-hint="youth event"
+                      className="object-cover group-hover:scale-110 transition-transform duration-500"
+                      data-ai-hint="youth gathering"
                     />
-                  </div>
-                  <CardContent className="p-6">
-                    <div className="flex items-center text-sm text-primary font-semibold mb-2">
-                      <Calendar className="mr-2 h-4 w-4" />
-                      Nov {i + 15}, 2024 • 4:00 PM
+                    <div className="absolute top-4 left-4">
+                       <div className="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-primary shadow-sm">
+                        Upcoming
+                       </div>
                     </div>
-                    <h3 className="text-xl font-bold font-headline mb-2">Youth Leadership Summit {i}</h3>
-                    <p className="text-muted-foreground text-sm line-clamp-2">Join us for an inspiring session on modern leadership and community building.</p>
-                    <Button variant="link" className="px-0 mt-4 text-primary font-bold">Learn More <ArrowRight className="ml-1 h-3 w-3" /></Button>
+                  </div>
+                  <CardContent className="p-8">
+                    <div className="flex items-center text-sm text-primary font-bold mb-3 uppercase tracking-wider">
+                      <Calendar className="mr-2 h-4 w-4" />
+                      Nov {i + 15}, 2024
+                    </div>
+                    <h3 className="text-2xl font-bold font-headline mb-3 group-hover:text-primary transition-colors">Youth Summit #{i}</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2">Join us for an inspiring session on modern leadership and community building strategies.</p>
+                    <Button variant="link" className="px-0 mt-6 text-primary font-bold text-base group-hover:gap-3 transition-all">
+                      Read Details <ArrowRight className="ml-1 h-4 w-4" />
+                    </Button>
                   </CardContent>
                 </Card>
               ))}
@@ -128,16 +154,21 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="w-full py-6 bg-primary text-white">
-        <div className="container px-4 md:px-6 mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-2">
-            <Rocket className="h-5 w-5" />
-            <span className="font-headline font-bold">Unity Youth Group</span>
+      <footer className="w-full py-10 bg-primary text-white">
+        <div className="container px-4 md:px-6 mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+          <div className="flex items-center gap-3">
+            <div className="bg-white p-1.5 rounded-lg">
+              <Rocket className="h-6 w-6 text-primary" />
+            </div>
+            <span className="font-headline font-bold text-xl">Unity Youth Group</span>
           </div>
-          <p className="text-xs text-primary-foreground/70">© 2024 Unity Youth Group. All rights reserved.</p>
-          <div className="flex gap-4">
-            <Link className="text-xs hover:underline underline-offset-4" href="#">Terms</Link>
-            <Link className="text-xs hover:underline underline-offset-4" href="#">Privacy</Link>
+          <div className="flex flex-col items-center md:items-end gap-2">
+            <p className="text-sm text-primary-foreground/70 font-medium">© 2024 Unity Youth Group. Empowerment through Purpose.</p>
+            <div className="flex gap-6">
+              <Link className="text-sm font-bold hover:text-secondary transition-colors" href="#">Terms</Link>
+              <Link className="text-sm font-bold hover:text-secondary transition-colors" href="#">Privacy</Link>
+              <Link className="text-sm font-bold hover:text-secondary transition-colors" href="#">Contact</Link>
+            </div>
           </div>
         </div>
       </footer>
