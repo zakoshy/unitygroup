@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, signOut } from "firebase/auth";
 import { doc, setDoc, collection, getDocs, limit, query } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
@@ -33,7 +33,7 @@ export default function SignupPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, email.trim(), password);
       const user = userCredential.user;
 
-      // 2. Determine Role (Check if any user profile document exists)
+      // 2. Determine Role
       const usersRef = collection(db, "users");
       const q = query(usersRef, limit(1));
       const querySnapshot = await getDocs(q);
@@ -46,21 +46,22 @@ export default function SignupPage() {
         phone: phone.trim(),
         role: isFirstUser ? "admin" : "member",
         createdAt: Date.now(),
-        imageUrl: "", // Initial empty string for profile pic requirement
+        imageUrl: "",
       };
 
-      // 3. Create Firestore Document (Critical step)
+      // 3. Create Firestore Document
       await setDoc(doc(db, "users", user.uid), userData);
+
+      // 4. Force Sign Out for security and faster redirect to login
+      await signOut(auth);
 
       toast({
         title: isFirstUser ? "System Bootstrapped" : "Account Created",
-        description: isFirstUser 
-          ? "You have been registered as the System Administrator." 
-          : "Registration successful. Welcome to Unity Youth Group!",
+        description: "Registration successful. Please log in with your credentials.",
       });
 
-      // 4. Redirect smoothly
-      router.replace("/dashboard");
+      // 5. Redirect instantly to Login as requested
+      router.push("/auth/login");
     } catch (error: any) {
       toast({
         title: "Registration Failed",

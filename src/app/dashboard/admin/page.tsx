@@ -1,16 +1,29 @@
+
 "use client"
 
 import { useState, useEffect } from "react";
-import { collection, query, onSnapshot, doc, updateDoc } from "firebase/firestore";
+import { collection, query, onSnapshot, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { UserProfile, UserRole } from "@/types/user";
 import { useToast } from "@/hooks/use-toast";
-import { Shield, ShieldAlert, Users } from "lucide-react";
+import { Shield, ShieldAlert, Users, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function AdminPage() {
   const { profile } = useAuth();
@@ -41,6 +54,22 @@ export default function AdminPage() {
     } catch (error: any) {
       toast({
         title: "Update Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDeleteUser = async (uid: string) => {
+    try {
+      await deleteDoc(doc(db, "users", uid));
+      toast({
+        title: "User Removed",
+        description: "The member profile has been permanently deleted from the registry.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Deletion Failed",
         description: error.message,
         variant: "destructive",
       });
@@ -97,7 +126,7 @@ export default function AdminPage() {
                 <TableHead className="font-bold">Name</TableHead>
                 <TableHead className="font-bold">Email</TableHead>
                 <TableHead className="font-bold">Current Role</TableHead>
-                <TableHead className="font-bold text-right">Action</TableHead>
+                <TableHead className="font-bold text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -110,13 +139,13 @@ export default function AdminPage() {
                       {user.role}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right flex items-center justify-end gap-2">
                     <Select
                       defaultValue={user.role}
                       onValueChange={(val) => handleRoleChange(user.uid, val as UserRole)}
                     >
-                      <SelectTrigger className="w-[180px] ml-auto border-dashed">
-                        <SelectValue placeholder="Select Role" />
+                      <SelectTrigger className="w-[140px] border-dashed">
+                        <SelectValue placeholder="Role" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="member">Member</SelectItem>
@@ -127,6 +156,30 @@ export default function AdminPage() {
                         <SelectItem value="treasurer">Treasurer</SelectItem>
                       </SelectContent>
                     </Select>
+
+                    {user.uid !== profile.uid && (
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will permanently delete {user.name}'s account and all associated data from the system.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDeleteUser(user.uid)} className="bg-destructive hover:bg-destructive/90 text-white">
+                              Delete Member
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
