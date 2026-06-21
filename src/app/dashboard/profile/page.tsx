@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { User, Phone, Mail, BadgeCheck, Camera, Loader2, UploadCloud } from "lucide-react";
+import { User, Phone, Mail, BadgeCheck, Camera, Loader2, UploadCloud, ShieldAlert } from "lucide-react";
 import Image from "next/image";
 
 export default function ProfilePage() {
@@ -32,7 +32,7 @@ export default function ProfilePage() {
     if (!cloudName || !uploadPreset) {
       toast({
         title: "Configuration Missing",
-        description: "Cloudinary cloud name or upload preset is not set in .env",
+        description: "Cloudinary settings are missing in environment variables.",
         variant: "destructive",
       });
       return;
@@ -56,13 +56,13 @@ export default function ProfilePage() {
         setImageUrl(data.secure_url);
         toast({
           title: "Image Uploaded",
-          description: "Click 'Save Changes' to update your profile permanently.",
+          description: "Don't forget to save changes to update your profile.",
         });
       }
     } catch (error) {
       toast({
         title: "Upload Failed",
-        description: "Could not upload image to Cloudinary.",
+        description: "Could not connect to Cloudinary.",
         variant: "destructive",
       });
     } finally {
@@ -73,15 +73,16 @@ export default function ProfilePage() {
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profile) return;
+    
     setUpdating(true);
     try {
       await updateDoc(doc(db, "users", profile.uid), {
-        phone,
-        imageUrl,
+        phone: phone.trim(),
+        imageUrl: imageUrl.trim(),
       });
       toast({
-        title: "Profile Updated",
-        description: "Your contact details have been successfully saved.",
+        title: "Profile Synchronized",
+        description: "Your organizational identity has been updated.",
       });
     } catch (error: any) {
       toast({
@@ -97,30 +98,45 @@ export default function ProfilePage() {
   if (!profile) return null;
 
   return (
-    <div className="space-y-8 max-w-2xl mx-auto md:mx-0">
-      <div className="space-y-1">
-        <h2 className="text-3xl font-headline font-bold text-primary flex items-center gap-3">
-          <User className="h-8 w-8" /> My Profile
+    <div className="space-y-8 animate-in fade-in duration-500 max-w-4xl mx-auto">
+      <div className="text-center space-y-2">
+        <h2 className="text-4xl font-headline font-black text-primary uppercase tracking-tighter">
+          Member Identity
         </h2>
-        <p className="text-muted-foreground">Manage your personal information and contact settings.</p>
+        <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Personal credentials and verification</p>
       </div>
 
-      <Card className="border-none shadow-md overflow-hidden">
-        <div className="h-32 bg-primary relative">
-          <div className="absolute -bottom-12 left-8 p-1 bg-white rounded-2xl shadow-lg ring-4 ring-white">
-            <div className="w-24 h-24 rounded-xl bg-secondary flex items-center justify-center text-primary text-4xl font-bold font-headline overflow-hidden relative group">
-              {imageUrl ? (
-                <Image src={imageUrl} alt="Profile" fill className="object-cover" />
-              ) : (
-                profile.name.charAt(0)
+      <div className="grid gap-8 lg:grid-cols-3">
+        {/* Left Col: Avatar Upload */}
+        <Card className="border-none shadow-2xl rounded-[40px] overflow-hidden bg-white h-fit">
+          <div className="bg-primary p-8 flex flex-col items-center gap-6">
+            <div className="relative group">
+              <div className="w-40 h-40 rounded-[32px] bg-secondary flex items-center justify-center text-primary text-6xl font-black font-headline overflow-hidden relative shadow-2xl ring-8 ring-white/10">
+                {imageUrl ? (
+                  <Image src={imageUrl} alt="Profile" fill className="object-cover" />
+                ) : (
+                  profile.name.charAt(0)
+                )}
+                <button 
+                  onClick={() => fileInputRef.current?.click()}
+                  className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300"
+                >
+                  <Camera className="h-8 w-8 text-white mb-2" />
+                  <span className="text-[10px] font-black text-white uppercase tracking-widest">Update Photo</span>
+                </button>
+              </div>
+              {uploading && (
+                <div className="absolute inset-0 bg-black/50 rounded-[32px] flex items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-white" />
+                </div>
               )}
-              <button 
-                onClick={() => fileInputRef.current?.click()}
-                className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                {uploading ? <Loader2 className="h-6 w-6 animate-spin text-white" /> : <UploadCloud className="h-6 w-6 text-white" />}
-              </button>
             </div>
+            
+            <div className="text-center text-white">
+              <h3 className="text-xl font-black uppercase tracking-tight">{profile.name}</h3>
+              <p className="text-[10px] font-black text-white/60 uppercase tracking-[0.3em] mt-1">{profile.role}</p>
+            </div>
+            
             <input 
               type="file" 
               ref={fileInputRef} 
@@ -128,73 +144,101 @@ export default function ProfilePage() {
               accept="image/*" 
               onChange={handleCloudinaryUpload}
             />
-          </div>
-        </div>
-        <CardHeader className="pt-16 pb-4 px-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <CardTitle className="text-2xl font-headline">{profile.name}</CardTitle>
-            <div className="flex w-fit items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full border border-primary/20 uppercase tracking-wider">
-              <BadgeCheck className="h-3.5 w-3.5" /> {profile.role}
-            </div>
-          </div>
-          <CardDescription className="text-muted-foreground flex items-center gap-2">
-            <Mail className="h-3.5 w-3.5" /> {profile.email}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6 px-8 pb-8">
-          <form onSubmit={handleUpdate} className="space-y-6">
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone Number</Label>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input 
-                    id="phone"
-                    value={phone} 
-                    onChange={(e) => setPhone(e.target.value)} 
-                    placeholder="Enter phone number" 
-                    className="pl-10 h-11"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="imageUrl">Profile Image URL</Label>
-                <div className="relative">
-                  <Camera className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input 
-                    id="imageUrl"
-                    value={imageUrl} 
-                    onChange={(e) => setImageUrl(e.target.value)} 
-                    placeholder="Auto-filled via upload" 
-                    className="pl-10 h-11"
-                    readOnly
-                  />
-                </div>
-              </div>
-            </div>
-            <Button type="submit" className="w-full font-bold h-11 shadow-lg shadow-primary/20" disabled={updating || uploading}>
-              {updating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Save Changes"}
+            
+            <Button 
+              onClick={() => fileInputRef.current?.click()} 
+              variant="outline" 
+              className="w-full rounded-2xl border-white/20 bg-white/10 text-white hover:bg-white hover:text-primary border-2 font-black uppercase tracking-widest text-[10px] h-12"
+            >
+              <UploadCloud className="mr-2 h-4 w-4" /> Change Portrait
             </Button>
-          </form>
-        </CardContent>
-      </Card>
+          </div>
+          
+          <div className="p-8 space-y-4">
+             <div className="p-4 bg-muted/30 rounded-2xl flex items-center gap-4">
+                <Mail className="h-5 w-5 text-primary" />
+                <div className="min-w-0">
+                  <p className="text-[8px] font-black text-muted-foreground uppercase">Primary Email</p>
+                  <p className="text-xs font-bold truncate">{profile.email}</p>
+                </div>
+             </div>
+             {profile.role === 'admin' && (
+               <div className="p-4 bg-secondary/10 rounded-2xl flex items-center gap-4 border border-secondary/20">
+                  <ShieldAlert className="h-5 w-5 text-secondary" />
+                  <div>
+                    <p className="text-[8px] font-black text-secondary uppercase">Security Level</p>
+                    <p className="text-xs font-black uppercase tracking-tight">Full System Access</p>
+                  </div>
+               </div>
+             )}
+          </div>
+        </Card>
 
-      <Card className="border-none shadow-md">
-        <CardHeader>
-          <CardTitle className="text-lg font-headline">Account Details</CardTitle>
-          <CardDescription>Authentication data and role management.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between p-4 rounded-xl bg-muted/30">
-            <span className="text-sm font-medium text-muted-foreground">Organizational Role</span>
-            <span className="text-sm font-bold capitalize text-primary">{profile.role}</span>
-          </div>
-          <div className="flex items-center justify-between p-4 rounded-xl bg-muted/30">
-            <span className="text-sm font-medium text-muted-foreground">Registration Date</span>
-            <span className="text-sm font-bold">{new Date(profile.createdAt).toLocaleDateString()}</span>
-          </div>
-        </CardContent>
-      </Card>
+        {/* Right Col: Form */}
+        <div className="lg:col-span-2 space-y-6">
+          <Card className="border-none shadow-xl rounded-[40px] bg-white overflow-hidden">
+            <CardHeader className="bg-muted/30 p-8 border-b">
+              <CardTitle className="text-xl font-black uppercase tracking-tight">Contact Information</CardTitle>
+              <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Maintain up-to-date communication channels</CardDescription>
+            </CardHeader>
+            <CardContent className="p-8">
+              <form onSubmit={handleUpdate} className="space-y-6">
+                <div className="grid gap-6 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="phone" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Mobile Phone</Label>
+                    <div className="relative">
+                      <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                      <Input 
+                        id="phone"
+                        value={phone} 
+                        onChange={(e) => setPhone(e.target.value)} 
+                        placeholder="Enter mobile number" 
+                        className="pl-12 h-12 rounded-xl bg-muted/30 border-none font-bold focus-visible:ring-primary"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="imageUrl" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Public Portrait URL</Label>
+                    <div className="relative">
+                      <BadgeCheck className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                      <Input 
+                        id="imageUrl"
+                        value={imageUrl} 
+                        onChange={(e) => setImageUrl(e.target.value)} 
+                        placeholder="Auto-synced via upload" 
+                        className="pl-12 h-12 rounded-xl bg-muted/30 border-none font-bold focus-visible:ring-primary"
+                        readOnly
+                      />
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="pt-4">
+                  <Button type="submit" className="w-full font-black uppercase tracking-widest h-14 rounded-2xl shadow-2xl shadow-primary/20 hover:scale-[1.02] transition-transform active:scale-95" disabled={updating || uploading}>
+                    {updating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : "Secure Profile Updates"}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-xl rounded-[40px] bg-white">
+            <CardHeader className="p-8">
+              <CardTitle className="text-xl font-black uppercase tracking-tight">Audit Trail</CardTitle>
+            </CardHeader>
+            <CardContent className="p-8 pt-0 space-y-4">
+              <div className="flex items-center justify-between p-5 rounded-2xl bg-muted/30 border border-muted/20">
+                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Joined Organization</span>
+                <span className="text-sm font-black tracking-tight">{new Date(profile.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' })}</span>
+              </div>
+              <div className="flex items-center justify-between p-5 rounded-2xl bg-primary/5 border border-primary/10">
+                <span className="text-[10px] font-black uppercase tracking-widest text-primary">Membership Status</span>
+                <span className="text-sm font-black tracking-tight uppercase text-primary">Verified {profile.role}</span>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

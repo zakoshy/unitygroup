@@ -42,83 +42,60 @@ export default function DashboardHome() {
   const config = roleConfigs[profile.role] || roleConfigs.member;
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-end justify-between">
-        <div className="space-y-1">
-          <h2 className="text-3xl font-headline font-bold text-primary">Hello, {profile.name.split(' ')[0]} 👋</h2>
-          <div className="flex items-center gap-2">
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 text-center md:text-left bg-white p-8 rounded-[32px] shadow-sm border border-primary/5">
+        <div className="space-y-2">
+          <h2 className="text-4xl font-headline font-black text-primary tracking-tighter uppercase leading-none">Hello, {profile.name.split(' ')[0]} 👋</h2>
+          <div className="flex items-center justify-center md:justify-start gap-2">
             <config.icon className={`h-4 w-4 ${config.color}`} />
-            <p className="text-muted-foreground font-semibold">{config.label} • {displayYear} Overview</p>
+            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{config.label} • {displayYear} Overview</p>
           </div>
         </div>
-        <div className="hidden md:block">
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-green-50 text-green-700 rounded-full border border-green-100">
-            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-            <span className="text-sm font-semibold capitalize">{profile.role} Access Active</span>
+        <div>
+          <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-green-50 text-green-700 rounded-full border-2 border-green-100 shadow-sm">
+            <div className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shadow-[0_0_10px_rgba(34,197,94,0.5)]"></div>
+            <span className="text-[10px] font-black uppercase tracking-widest">{profile.role} Access Active</span>
           </div>
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-none shadow-md hover:shadow-lg transition-all border-l-4 border-l-primary">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-bold uppercase text-muted-foreground tracking-tight">Total Assets</CardTitle>
-            <Wallet className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-headline">$45,231.89</div>
-            <p className="text-xs text-muted-foreground">+20.1% from last month</p>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-md hover:shadow-lg transition-all border-l-4 border-l-secondary">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-bold uppercase text-muted-foreground tracking-tight">Active Members</CardTitle>
-            <Users className="h-4 w-4 text-secondary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-headline">128</div>
-            <p className="text-xs text-muted-foreground">+4 new this week</p>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-md hover:shadow-lg transition-all border-l-4 border-l-primary">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-bold uppercase text-muted-foreground tracking-tight">Upcoming Events</CardTitle>
-            <Calendar className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-headline">3</div>
-            <p className="text-xs text-muted-foreground">Next: Nov 17th</p>
-          </CardContent>
-        </Card>
-        <Card className="border-none shadow-md hover:shadow-lg transition-all border-l-4 border-l-secondary">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-bold uppercase text-muted-foreground tracking-tight">Open Polls</CardTitle>
-            <Vote className="h-4 w-4 text-secondary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-headline">2</div>
-            <p className="text-xs text-muted-foreground">Votes pending</p>
-          </CardContent>
-        </Card>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          { title: "Total Assets", val: "$45,231.89", sub: "+20.1% growth", icon: Wallet, border: "border-l-primary" },
+          { title: "Active Members", val: "128", sub: "+4 new joining", icon: Users, border: "border-l-secondary" },
+          { title: "Upcoming Sessions", val: "3", sub: "Next: Nov 17th", icon: Calendar, border: "border-l-primary" },
+          { title: "Decision Polls", val: "2", sub: "Votes pending", icon: Vote, border: "border-l-secondary" }
+        ].map((stat, i) => (
+          <Card key={i} className={cn("border-none shadow-xl hover:shadow-2xl transition-all duration-300 rounded-[32px] border-l-8 bg-white group", stat.border)}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">{stat.title}</CardTitle>
+              <stat.icon className="h-5 w-5 text-muted-foreground/30 group-hover:text-primary transition-colors" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-black font-headline tracking-tighter">{stat.val}</div>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase mt-1 opacity-70">{stat.sub}</p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="lg:col-span-4 border-none shadow-md">
-          <CardHeader>
-            <CardTitle className="font-headline">Fiscal Performance</CardTitle>
-            <CardDescription>Monthly group contributions for {displayYear}</CardDescription>
+      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="lg:col-span-4 border-none shadow-2xl rounded-[40px] bg-white overflow-hidden">
+          <CardHeader className="p-8">
+            <CardTitle className="font-headline text-2xl font-black uppercase tracking-tighter">Fiscal Performance</CardTitle>
+            <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Monthly group contributions for {displayYear}</CardDescription>
           </CardHeader>
-          <CardContent className="pl-2 h-[300px]">
+          <CardContent className="pl-4 pr-8 pb-8 h-[350px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dummyData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 10, fontWeight: 800}} dy={15} />
+                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 10, fontWeight: 800}} />
                 <Tooltip 
                   cursor={{fill: '#f8fafc'}}
-                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)', padding: '12px' }}
                 />
-                <Bar dataKey="amount" fill="#2A47C1" radius={[4, 4, 0, 0]} barSize={40}>
+                <Bar dataKey="amount" fill="#2A47C1" radius={[8, 8, 0, 0]} barSize={45}>
                    {dummyData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={index === dummyData.length - 1 ? '#4FB5F7' : '#2A47C1'} />
                   ))}
@@ -128,95 +105,53 @@ export default function DashboardHome() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-3 border-none shadow-md">
-          <CardHeader>
-            <CardTitle className="font-headline">Quick Actions</CardTitle>
-            <CardDescription>Common tasks for your {profile.role} account</CardDescription>
+        <Card className="lg:col-span-3 border-none shadow-2xl rounded-[40px] bg-white flex flex-col">
+          <CardHeader className="p-8">
+            <CardTitle className="font-headline text-2xl font-black uppercase tracking-tighter">Quick Operations</CardTitle>
+            <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Role-specific task management</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 px-8 pb-8">
             {profile.role === 'coordinator' && (
               <Link href="/dashboard/events">
-                <Button className="w-full justify-start gap-3 h-12 bg-primary/5 text-primary hover:bg-primary/10 border border-primary/10 shadow-none">
-                  <div className="bg-primary rounded-lg p-1.5">
-                    <Plus className="h-4 w-4 text-white" />
+                <Button className="w-full justify-start gap-4 h-16 bg-primary/5 text-primary hover:bg-primary/10 border-2 border-primary/10 rounded-2xl group">
+                  <div className="bg-primary rounded-xl p-2 group-hover:scale-110 transition-transform">
+                    <Plus className="h-5 w-5 text-white" />
                   </div>
-                  <span className="font-bold">Plan New Event</span>
+                  <span className="font-black uppercase tracking-widest text-xs">Plan New Event</span>
                   <ArrowUpRight className="ml-auto h-4 w-4 opacity-50" />
                 </Button>
               </Link>
             )}
             {profile.role === 'secretary' && (
               <Link href="/dashboard/minutes">
-                <Button className="w-full justify-start gap-3 h-12 bg-primary/5 text-primary hover:bg-primary/10 border border-primary/10 shadow-none">
-                  <div className="bg-primary rounded-lg p-1.5">
-                    <FileText className="h-4 w-4 text-white" />
+                <Button className="w-full justify-start gap-4 h-16 bg-primary/5 text-primary hover:bg-primary/10 border-2 border-primary/10 rounded-2xl group">
+                  <div className="bg-primary rounded-xl p-2 group-hover:scale-110 transition-transform">
+                    <FileText className="h-5 w-5 text-white" />
                   </div>
-                  <span className="font-bold">Generate AI Minutes</span>
+                  <span className="font-black uppercase tracking-widest text-xs">Generate AI Minutes</span>
                   <ArrowUpRight className="ml-auto h-4 w-4 opacity-50" />
                 </Button>
               </Link>
             )}
              {profile.role === 'treasurer' && (
               <Link href="/dashboard/contributions">
-                <Button className="w-full justify-start gap-3 h-12 bg-primary/5 text-primary hover:bg-primary/10 border border-primary/10 shadow-none">
-                  <div className="bg-primary rounded-lg p-1.5">
-                    <Wallet className="h-4 w-4 text-white" />
+                <Button className="w-full justify-start gap-4 h-16 bg-primary/5 text-primary hover:bg-primary/10 border-2 border-primary/10 rounded-2xl group">
+                  <div className="bg-primary rounded-xl p-2 group-hover:scale-110 transition-transform">
+                    <Wallet className="h-5 w-5 text-white" />
                   </div>
-                  <span className="font-bold">Update Ledger</span>
+                  <span className="font-black uppercase tracking-widest text-xs">Update Ledger</span>
                   <ArrowUpRight className="ml-auto h-4 w-4 opacity-50" />
                 </Button>
               </Link>
             )}
             <Link href="/dashboard/profile">
-              <Button variant="outline" className="w-full justify-start gap-3 h-12 border-dashed">
-                <UserCircle className="h-4 w-4 text-muted-foreground" />
-                Manage Profile
+              <Button variant="outline" className="w-full justify-start gap-4 h-16 border-dashed border-2 rounded-2xl border-muted-foreground/20 hover:bg-muted/50 group">
+                <div className="bg-muted-foreground/10 rounded-xl p-2 group-hover:bg-primary/10 transition-colors">
+                  <UserCircle className="h-5 w-5 text-muted-foreground" />
+                </div>
+                <span className="font-black uppercase tracking-widest text-xs">Manage Profile</span>
               </Button>
             </Link>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card className="border-none shadow-md">
-          <CardHeader>
-            <CardTitle className="font-headline">Recent Minutes</CardTitle>
-            <CardDescription>Stay updated with group discussions</CardDescription>
-          </CardHeader>
-          <CardContent>
-             <div className="space-y-4">
-               {[1, 2].map(i => (
-                 <Link key={i} href="/dashboard/minutes" className="flex items-center gap-4 p-4 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors group">
-                   <div className="bg-white rounded-lg p-2 shadow-sm">
-                     <FileText className="h-6 w-6 text-primary" />
-                   </div>
-                   <div className="flex-1">
-                     <h4 className="font-bold text-sm">Session Review Nov {i}</h4>
-                     <p className="text-xs text-muted-foreground">Digital Archive • Verified</p>
-                   </div>
-                   <ArrowUpRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                 </Link>
-               ))}
-             </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-none shadow-md">
-          <CardHeader>
-            <CardTitle className="font-headline">System News</CardTitle>
-            <CardDescription>Announcements and updates</CardDescription>
-          </CardHeader>
-          <CardContent>
-             <div className="space-y-4">
-               <div className="p-4 rounded-xl border border-secondary/20 bg-secondary/5">
-                 <h4 className="font-bold text-sm text-secondary-foreground">Role-Based Dashboard Released</h4>
-                 <p className="text-xs text-muted-foreground mt-1">Your dashboard now dynamically adapts to your organizational role.</p>
-               </div>
-                <div className="p-4 rounded-xl border border-primary/20 bg-primary/5">
-                 <h4 className="font-bold text-sm text-primary">New Security Protocols</h4>
-                 <p className="text-xs text-muted-foreground mt-1">First signup is automatically assigned as Admin for secure bootstrapping.</p>
-               </div>
-             </div>
           </CardContent>
         </Card>
       </div>
