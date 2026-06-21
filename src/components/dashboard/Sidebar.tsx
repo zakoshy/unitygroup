@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { useState, useEffect } from "react";
 
 const navItems = [
@@ -178,6 +178,7 @@ export default function DashboardSidebar() {
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="p-0 border-none w-72">
+            <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
             <NavContent mobile />
           </SheetContent>
         </Sheet>
