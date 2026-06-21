@@ -48,23 +48,26 @@ export default function SignupPage() {
         imageUrl: "",
       };
 
-      // 3. Create Firestore Document
+      // 3. Create Firestore Document IMMEDIATELY
+      // We use a specific path to ensure it's stored correctly
       await setDoc(doc(db, "users", user.uid), userData);
 
       // 4. Force Sign Out to clear session before login redirect
+      // This ensures the user has to login with their new credentials
       await signOut(auth);
 
       toast({
-        title: "Account Created",
-        description: `Registration successful as ${role}. Please log in.`,
+        title: "Account Created Successfully",
+        description: `Registered as ${role}. Please log in to continue.`,
       });
 
       // 5. Redirect instantly to Login
       router.push("/auth/login");
     } catch (error: any) {
+      console.error("Signup error details:", error);
       toast({
         title: "Registration Failed",
-        description: error.message || "An error occurred during account creation.",
+        description: error.message || "An error occurred during account creation. Please try again.",
         variant: "destructive",
       });
       setLoading(false);
@@ -141,7 +144,7 @@ export default function SignupPage() {
             </div>
             <Button type="submit" className="w-full h-12 text-sm font-black uppercase tracking-widest rounded-xl shadow-xl shadow-primary/20 transition-all active:scale-95" disabled={loading}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              {loading ? "Registering..." : "Register Now"}
+              {loading ? "Creating Account..." : "Register Now"}
             </Button>
           </form>
           <div className="mt-8 text-center space-y-4">

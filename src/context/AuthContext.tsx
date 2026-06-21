@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { createContext, useContext, useEffect, useState } from "react";
@@ -22,12 +23,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
+      
       if (firebaseUser) {
         const userRef = doc(db, "users", firebaseUser.uid);
+        // Using onSnapshot for real-time profile updates
         const unsubscribeProfile = onSnapshot(userRef, (docSnap) => {
           if (docSnap.exists()) {
             setProfile(docSnap.data() as UserProfile);
+          } else {
+            setProfile(null);
           }
+          // Always stop loading once we've checked for the profile
+          setLoading(false);
+        }, (error) => {
+          console.error("Profile sync error:", error);
           setLoading(false);
         });
         return () => unsubscribeProfile();
