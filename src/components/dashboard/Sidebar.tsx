@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   Rocket,
   ShieldAlert,
+  ShieldCheck,
   Menu,
   X
 } from "lucide-react";
@@ -29,6 +30,7 @@ import { useState } from "react";
 const navItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ['member', 'admin', 'chairperson', 'secretary', 'coordinator', 'treasurer'] },
   { name: "Profile", href: "/dashboard/profile", icon: User, roles: ['member', 'admin', 'chairperson', 'secretary', 'coordinator', 'treasurer'] },
+  { name: "Executive Portal", href: "/dashboard/chairperson", icon: ShieldCheck, roles: ['chairperson', 'admin'] },
   { name: "Contributions", href: "/dashboard/contributions", icon: Wallet, roles: ['member', 'admin', 'chairperson', 'secretary', 'coordinator', 'treasurer'] },
   { name: "Minutes", href: "/dashboard/minutes", icon: FileText, roles: ['member', 'admin', 'chairperson', 'secretary', 'coordinator', 'treasurer'] },
   { name: "Events", href: "/dashboard/events", icon: Calendar, roles: ['member', 'admin', 'chairperson', 'secretary', 'coordinator', 'treasurer'] },

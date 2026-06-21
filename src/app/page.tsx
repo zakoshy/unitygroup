@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Users, Target, Rocket, Calendar, ArrowRight, ShieldCheck, Heart, Sparkles, BookOpen } from "lucide-react";
+import ConstitutionChat from "@/components/landing/ConstitutionChat";
 
 export default function LandingPage() {
   const [currentYear, setCurrentYear] = useState<number | null>(null);
@@ -18,7 +19,7 @@ export default function LandingPage() {
   const displayYear = currentYear || 2025;
 
   return (
-    <div className="flex flex-col min-h-screen font-body">
+    <div className="flex flex-col min-h-screen font-body relative">
       {/* Navigation */}
       <header className="px-4 lg:px-6 h-20 flex items-center border-b bg-white/95 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto flex items-center w-full">
@@ -129,7 +130,6 @@ export default function LandingPage() {
                     alt="Our community" 
                     fill 
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    data-ai-hint="youth gathering"
                   />
                 </div>
               </div>
@@ -198,7 +198,6 @@ export default function LandingPage() {
                       alt="Event" 
                       fill 
                       className="object-cover group-hover:scale-110 transition-transform duration-700"
-                      data-ai-hint="youth gathering"
                     />
                     <div className="absolute top-6 right-6">
                        <div className="bg-white/95 backdrop-blur px-4 py-1.5 rounded-full text-[10px] font-black text-primary shadow-xl uppercase tracking-widest">
@@ -262,6 +261,9 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+
+      {/* Floating Chatbot */}
+      <ConstitutionChat />
     </div>
   );
 }

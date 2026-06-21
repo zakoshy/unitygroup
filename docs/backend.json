@@ -16,6 +16,18 @@
       },
       "required": ["uid", "name", "email", "role", "createdAt"]
     },
+    "Constitution": {
+      "title": "Constitution Document",
+      "description": "The group's governing document used by the AI chatbot.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "isApproved": { "type": "boolean" },
+        "updatedAt": { "type": "number" },
+        "updatedBy": { "type": "string" }
+      },
+      "required": ["text", "isApproved", "updatedAt"]
+    },
     "Contribution": {
       "title": "Financial Contribution",
       "description": "Annual record of a member's monthly contributions.",
@@ -31,21 +43,6 @@
         "updatedAt": { "type": "number" }
       },
       "required": ["uid", "year", "months", "total", "updatedAt"]
-    },
-    "MeetingMinutes": {
-      "title": "Meeting Minutes",
-      "description": "Official records of group meetings, often AI-generated.",
-      "type": "object",
-      "properties": {
-        "title": { "type": "string" },
-        "date": { "type": "string", "format": "date-time" },
-        "attendees": { "type": "array", "items": { "type": "string" } },
-        "agendaItems": { "type": "array" },
-        "processedFrom": { "type": "string" },
-        "createdBy": { "type": "string" },
-        "createdAt": { "type": "number" }
-      },
-      "required": ["title", "createdAt"]
     }
   },
   "auth": {
@@ -56,13 +53,13 @@
       "schema": "UserProfile",
       "description": "Storage for user profile and role data."
     },
+    "/system/constitution": {
+      "schema": "Constitution",
+      "description": "Storage for the group constitution and approval status."
+    },
     "/contributions/{userId}/{year}": {
       "schema": "Contribution",
       "description": "Annual contribution records for each user."
-    },
-    "/minutes/{minuteId}": {
-      "schema": "MeetingMinutes",
-      "description": "Storage for all meeting records."
     }
   }
 }

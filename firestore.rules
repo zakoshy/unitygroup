@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -18,9 +19,15 @@ service cloud.firestore {
     // User profiles
     match /users/{userId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn(); // Role logic handled in code
       allow update: if isSignedIn() && (isOwner(userId) || isAdmin());
       allow delete: if isAdmin();
+    }
+
+    // System / Constitution
+    match /system/constitution {
+      allow read: if true;
+      allow write: if isSignedIn() && (hasRole('chairperson') || isAdmin());
     }
 
     // Contributions

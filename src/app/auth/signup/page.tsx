@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react";
@@ -28,6 +27,7 @@ export default function SignupPage() {
     e.preventDefault();
     setLoading(true);
     try {
+      // Check if this is the first user to grant admin role
       const usersRef = collection(db, "users");
       const q = query(usersRef, limit(1));
       const querySnapshot = await getDocs(q);
