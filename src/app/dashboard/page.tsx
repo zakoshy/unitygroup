@@ -8,6 +8,7 @@ import { Users, Wallet, Calendar, FileText, Vote, Plus, ArrowUpRight, ShieldChec
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { cn } from "@/lib/utils";
 
 const dummyData = [
   { month: 'Jan', amount: 4000 },
@@ -61,7 +62,7 @@ export default function DashboardHome() {
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { title: "Total Assets", val: "$45,231.89", sub: "+20.1% growth", icon: Wallet, border: "border-l-primary" },
+          { title: "Total Assets", val: "KSH 45,231", sub: "+20.1% growth", icon: Wallet, border: "border-l-primary" },
           { title: "Active Members", val: "128", sub: "+4 new joining", icon: Users, border: "border-l-secondary" },
           { title: "Upcoming Sessions", val: "3", sub: "Next: Nov 17th", icon: Calendar, border: "border-l-primary" },
           { title: "Decision Polls", val: "2", sub: "Votes pending", icon: Vote, border: "border-l-secondary" }
