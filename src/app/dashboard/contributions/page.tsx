@@ -25,9 +25,6 @@ export default function ContributionsPage() {
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  // Dynamic years: Current, Previous, and Next (if late in the year)
-  const years = [selectedYear - 1, selectedYear, selectedYear + 1].sort((a, b) => b - a);
-
   useEffect(() => {
     if (['treasurer', 'chairperson', 'admin'].includes(profile?.role || '')) {
       const fetchUsers = async () => {
@@ -41,12 +38,9 @@ export default function ContributionsPage() {
 
   useEffect(() => {
     if (!profile) return;
-    const docId = `${profile.uid}_${selectedYear}`;
-    // Using a path structure compatible with the logic
-    const docRef = doc(db, "contributions", profile.uid, selectedYear.toString(), "data");
     
-    // We'll standardize to /contributions/{userId}/{year} based on backend.json
-    const standardDocRef = doc(db, "contributions", profile.uid, selectedYear.toString());
+    // Standardized document path: contributions/{userId}_{year}
+    const standardDocRef = doc(db, "contributions", `${profile.uid}_${selectedYear}`);
     
     const unsubscribe = onSnapshot(standardDocRef, async (docSnap) => {
       if (docSnap.exists()) {
@@ -63,6 +57,8 @@ export default function ContributionsPage() {
         if (selectedYear >= currentDate.getFullYear()) {
           await setDoc(standardDocRef, initial);
           setContributionData(initial);
+        } else {
+          setContributionData(initial);
         }
       }
       setLoading(false);
@@ -72,7 +68,7 @@ export default function ContributionsPage() {
 
   const handleUpdateAmount = async (uid: string, month: string, amount: string) => {
     const val = parseFloat(amount) || 0;
-    const standardDocRef = doc(db, "contributions", uid, selectedYear.toString());
+    const standardDocRef = doc(db, "contributions", `${uid}_${selectedYear}`);
     const docSnap = await getDoc(standardDocRef);
     
     let data = docSnap.exists() ? docSnap.data() : {
@@ -215,11 +211,11 @@ export default function ContributionsPage() {
           <CardContent className="px-8 pb-8">
              <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                 {months.map(m => (
-                  <div key={m} className={`p-5 rounded-2xl border-2 transition-all group ${contributionData.months[m] >= MONTHLY_TARGET ? 'border-primary/20 bg-primary/5' : 'border-dashed border-muted hover:border-primary/20'}`}>
+                  <div key={m} className={`p-5 rounded-2xl border-2 transition-all group ${contributionData?.months?.[m] >= MONTHLY_TARGET ? 'border-primary/20 bg-primary/5' : 'border-dashed border-muted hover:border-primary/20'}`}>
                     <p className="text-[10px] font-black text-muted-foreground uppercase mb-1 tracking-widest">{m}</p>
-                    <p className="text-xl font-headline font-black text-primary tracking-tighter">KSH {contributionData.months[m].toLocaleString()}</p>
-                    {contributionData.months[m] < MONTHLY_TARGET && (
-                      <div className="mt-2 text-[8px] font-bold text-muted-foreground uppercase">Pending: KSH {MONTHLY_TARGET - contributionData.months[m]}</div>
+                    <p className="text-xl font-headline font-black text-primary tracking-tighter">KSH {contributionData?.months?.[m]?.toLocaleString() || "0"}</p>
+                    {contributionData?.months?.[m] < MONTHLY_TARGET && (
+                      <div className="mt-2 text-[8px] font-bold text-muted-foreground uppercase">Pending: KSH {MONTHLY_TARGET - (contributionData?.months?.[m] || 0)}</div>
                     )}
                   </div>
                 ))}
@@ -235,7 +231,7 @@ function MemberContributionRow({ user, year, onUpdate }: { user: UserProfile, ye
   const [data, setData] = useState<any>(null);
 
   useEffect(() => {
-    const docRef = doc(db, "contributions", user.uid, year.toString());
+    const docRef = doc(db, "contributions", `${user.uid}_${year}`);
     const unsubscribe = onSnapshot(docRef, (snap) => {
       if (snap.exists()) setData(snap.data());
       else {

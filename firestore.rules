@@ -9,8 +9,11 @@ service cloud.firestore {
     function isOwner(userId) {
       return request.auth.uid == userId;
     }
+    function getRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
     function hasRole(role) {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+      return isSignedIn() && getRole() == role;
     }
     function isAdmin() {
       return hasRole('admin');
@@ -24,34 +27,34 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Chat Limits (Rate Limiting Security)
+    // Chat Limits
     match /chatLimits/{userId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId); // Users increment their own count
+      allow write: if isOwner(userId);
     }
 
     // System / Constitution
     match /system/constitution {
       allow read: if true;
-      allow write: if isSignedIn() && (hasRole('chairperson') || isAdmin());
+      allow write: if hasRole('chairperson') || isAdmin();
     }
 
-    // Contributions
-    match /contributions/{userId}/{year} {
-      allow read: if isSignedIn() && (isOwner(userId) || hasRole('treasurer') || hasRole('chairperson') || isAdmin());
-      allow write: if isSignedIn() && (hasRole('treasurer') || isAdmin());
+    // Contributions (Flat path: contributions/{userId}_{year})
+    match /contributions/{docId} {
+      allow read: if isSignedIn() && (isOwner(docId.split('_')[0]) || hasRole('treasurer') || hasRole('chairperson') || isAdmin());
+      allow write: if hasRole('treasurer') || isAdmin();
     }
 
     // Meeting Minutes
     match /minutes/{minuteId} {
       allow read: if isSignedIn();
-      allow write: if isSignedIn() && (hasRole('secretary') || isAdmin());
+      allow write: if hasRole('secretary') || isAdmin();
     }
 
     // Events
     match /events/{eventId} {
       allow read: if true;
-      allow write: if isSignedIn() && (hasRole('coordinator') || isAdmin());
+      allow write: if hasRole('coordinator') || isAdmin();
     }
   }
 }

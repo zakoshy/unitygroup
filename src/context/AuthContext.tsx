@@ -30,9 +30,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           if (docSnap.exists()) {
             setProfile(docSnap.data() as UserProfile);
           } else {
+            console.warn("User authenticated but no profile found in Firestore.");
             setProfile(null);
           }
-          // Ensure loading is set to false regardless of whether doc exists
+          // We set loading to false here because we've attempted to sync the profile.
           setLoading(false);
         }, (error) => {
           console.error("Profile sync error:", error);

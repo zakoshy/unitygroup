@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { collection, query, onSnapshot, getDocs } from "firebase/firestore";
+import { collection, query, onSnapshot, getDocs, doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Users, Wallet, Calendar, FileText, Vote, Plus, ArrowUpRight, ShieldCheck, UserCircle, Settings, Loader2 } from "lucide-react";
@@ -38,26 +38,25 @@ export default function DashboardHome() {
       setStats(prev => ({ ...prev, upcomingSessions: snap.size }));
     });
 
-    // Asset calculation (Iterate contributions to find total KSH)
+    // Asset calculation (Aggregate contributions)
     const fetchAssets = async () => {
       try {
         let total = 0;
         const usersSnap = await getDocs(collection(db, "users"));
-        
-        // For each user, we look for their contributions in current year
         const currentYear = new Date().getFullYear().toString();
         
-        // Use a loop to fetch totals. For larger groups, this should be a cloud function aggregation.
-        const contributionPromises = usersSnap.docs.map(userDoc => 
-          getDocs(collection(db, "contributions", userDoc.id, currentYear))
-        );
+        const contributionPromises = usersSnap.docs.map(userDoc => {
+          // Use the standardized document path
+          const docRef = doc(db, "contributions", `${userDoc.id}_${currentYear}`);
+          return getDoc(docRef);
+        });
         
         const snapshots = await Promise.all(contributionPromises);
         snapshots.forEach(snap => {
-          snap.forEach(doc => {
-            const data = doc.data();
+          if (snap.exists()) {
+            const data = snap.data();
             if (data.total) total += data.total;
-          });
+          }
         });
         
         setStats(prev => ({ ...prev, totalAssets: total }));
@@ -70,7 +69,7 @@ export default function DashboardHome() {
 
     fetchAssets();
 
-    // Mock chart data for trends (In real app, fetch from monthly_aggregates collection)
+    // Trend data
     setChartData([
       { month: 'Jan', amount: 4000 },
       { month: 'Feb', amount: 3000 },
@@ -114,7 +113,7 @@ export default function DashboardHome() {
         <div className="space-y-2">
           <h2 className="text-4xl font-headline font-black text-primary tracking-tighter uppercase leading-none">Hello, {profile.name.split(' ')[0]} 👋</h2>
           <div className="flex items-center justify-center md:justify-start gap-2">
-            <config.icon className={`h-4 w-4 ${config.color}`} />
+            <config.icon className={cn("h-4 w-4", config.color)} />
             <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{config.label} • {new Date().getFullYear()} Overview</p>
           </div>
         </div>

@@ -36,6 +36,7 @@ export default function SignupPage() {
       const user = userCredential.user;
 
       // 2. Determine Role
+      // Admin is explicitly hardcoded for the requested email.
       const role = email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() ? "admin" : "member";
 
       const userData = {
@@ -49,9 +50,11 @@ export default function SignupPage() {
       };
 
       // 3. Create Firestore Document
+      // We MUST ensure this write succeeds before moving on.
       await setDoc(doc(db, "users", user.uid), userData);
 
       // 4. Force Sign Out to clear session before login redirect
+      // This ensures a clean slate for the login page
       await signOut(auth);
 
       toast({
