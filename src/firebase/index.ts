@@ -18,16 +18,16 @@ export function initializeFirebase(): {
 } {
   let app: FirebaseApp;
   
-  const hasConfig = firebaseConfig && firebaseConfig.apiKey && firebaseConfig.apiKey !== "";
+  // Verify if environment variables are actually populated (important for Vercel troubleshooting)
+  const hasConfig = !!(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.apiKey !== "");
 
   if (getApps().length > 0) {
     app = getApp();
   } else {
-    // Initialize with placeholders if config is missing to avoid immediate crash
-    // but log a warning for the developer.
     if (!hasConfig) {
-      console.warn("Firebase configuration is missing or invalid. Please check your environment variables in src/firebase/config.ts");
+      console.warn("CRITICAL: Firebase configuration is missing. Ensure NEXT_PUBLIC_ environment variables are set in Vercel.");
     }
+    
     app = initializeApp(hasConfig ? firebaseConfig : {
       apiKey: "placeholder-key",
       authDomain: "placeholder.firebaseapp.com",
@@ -38,9 +38,6 @@ export function initializeFirebase(): {
     });
   }
 
-  // We wrap these in a proxy-like check or just return them. 
-  // If the key is invalid, these calls might still throw in some SDK versions,
-  // but initializeApp is the primary gatekeeper.
   const auth = getAuth(app);
   const db = getFirestore(app);
   

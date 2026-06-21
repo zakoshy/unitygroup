@@ -3,10 +3,10 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { collection, query, onSnapshot, getDocs, doc, getDoc } from "firebase/firestore";
+import { collection, query, onSnapshot, doc, getDoc, limit } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Users, Wallet, Calendar, FileText, Vote, Plus, ArrowUpRight, ShieldCheck, UserCircle, Settings, Loader2 } from "lucide-react";
+import { Users, Wallet, Calendar, FileText, Vote, Plus, ArrowUpRight, ShieldCheck, UserCircle, Settings, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
@@ -18,35 +18,41 @@ export default function DashboardHome() {
     totalAssets: 0,
     activeMembers: 0,
     upcomingSessions: 0,
-    polls: 0
   });
   const [chartData, setChartData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (authLoading || !profile) return;
 
-    // Real-time stats fetching
+    // Real-time stats fetching using listeners which are more resilient to "offline" errors
     const usersQuery = query(collection(db, "users"));
     const eventsQuery = query(collection(db, "events"));
 
     const unsubUsers = onSnapshot(usersQuery, (snap) => {
       setStats(prev => ({ ...prev, activeMembers: snap.size }));
+      // Asset calculation can be expensive, so we only do it when users change
+      calculateAssets(snap.docs);
+    }, (err) => {
+      console.error("Users listener error:", err);
+      setError("Connectivity issue detected. Retrying...");
     });
 
     const unsubEvents = onSnapshot(eventsQuery, (snap) => {
       setStats(prev => ({ ...prev, upcomingSessions: snap.size }));
+      setLoading(false);
+    }, (err) => {
+      console.error("Events listener error:", err);
     });
 
-    // Asset calculation (Aggregate contributions)
-    const fetchAssets = async () => {
+    const calculateAssets = async (userDocs: any[]) => {
       try {
         let total = 0;
-        const usersSnap = await getDocs(collection(db, "users"));
         const currentYear = new Date().getFullYear().toString();
         
-        const contributionPromises = usersSnap.docs.map(userDoc => {
-          // Use the standardized document path
+        // Fetch contribution docs for all users in parallel
+        const contributionPromises = userDocs.map(userDoc => {
           const docRef = doc(db, "contributions", `${userDoc.id}_${currentYear}`);
           return getDoc(docRef);
         });
@@ -61,15 +67,11 @@ export default function DashboardHome() {
         
         setStats(prev => ({ ...prev, totalAssets: total }));
       } catch (e) {
-        console.error("Error fetching financial stats:", e);
-      } finally {
-        setLoading(false);
+        console.warn("Asset calculation deferred:", e);
       }
     };
 
-    fetchAssets();
-
-    // Trend data
+    // Mock trend data for visual richness
     setChartData([
       { month: 'Jan', amount: 4000 },
       { month: 'Feb', amount: 3000 },
@@ -85,11 +87,22 @@ export default function DashboardHome() {
     };
   }, [profile, authLoading]);
 
-  if (authLoading || loading) {
+  if (authLoading || (loading && !error)) {
     return (
       <div className="h-[60vh] flex flex-col items-center justify-center gap-4">
         <Loader2 className="h-10 w-10 text-primary animate-spin" />
         <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest animate-pulse">Syncing organizational data...</p>
+      </div>
+    );
+  }
+
+  if (error && stats.activeMembers === 0) {
+    return (
+      <div className="h-[60vh] flex flex-col items-center justify-center gap-4 text-center p-8">
+        <AlertCircle className="h-12 w-12 text-destructive opacity-50" />
+        <h3 className="text-xl font-black uppercase tracking-tighter">Connection Interrupted</h3>
+        <p className="text-xs text-muted-foreground max-w-xs">{error}</p>
+        <Button onClick={() => window.location.reload()} variant="outline" className="mt-4 rounded-xl font-bold uppercase tracking-widest">Retry Connection</Button>
       </div>
     );
   }
