@@ -2,6 +2,7 @@
 "use client"
 
 import { useState } from "react";
+import Image from "next/image";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
@@ -38,16 +39,23 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-      <Card className="w-full max-w-md shadow-2xl border-none">
-        <CardHeader className="space-y-1 flex flex-col items-center">
-          <div className="bg-primary w-12 h-12 rounded-xl flex items-center justify-center mb-4">
-            <Rocket className="h-7 w-7 text-white" />
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background font-body">
+      <Card className="w-full max-w-md shadow-2xl border-none rounded-[32px] overflow-hidden">
+        <CardHeader className="space-y-4 flex flex-col items-center pt-10">
+          <div className="relative w-20 h-20 bg-white p-2 rounded-2xl shadow-xl ring-8 ring-primary/5">
+            <Image 
+              src="/logo.png" 
+              alt="Logo" 
+              fill 
+              className="object-contain"
+            />
           </div>
-          <CardTitle className="text-2xl font-headline font-bold">Welcome Back</CardTitle>
-          <CardDescription>Enter your credentials to access your dashboard</CardDescription>
+          <div className="text-center">
+            <CardTitle className="text-3xl font-headline font-black text-primary tracking-tighter uppercase">Welcome Back</CardTitle>
+            <CardDescription className="font-bold text-muted-foreground uppercase tracking-widest text-[10px] mt-1">Access your organizational dashboard</CardDescription>
+          </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pb-10">
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
               <Input
@@ -56,7 +64,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="h-11"
+                className="h-12 rounded-xl bg-muted/30 border-none font-medium px-5"
               />
             </div>
             <div className="space-y-2 relative">
@@ -66,25 +74,25 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="h-11 pr-10"
+                className="h-12 rounded-xl bg-muted/30 border-none font-medium px-5 pr-12"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
-            <Button type="submit" className="w-full h-11 text-base font-semibold" disabled={loading}>
+            <Button type="submit" className="w-full h-12 text-sm font-black uppercase tracking-widest rounded-xl shadow-xl shadow-primary/20" disabled={loading}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              {loading ? "Signing in..." : "Sign In"}
+              {loading ? "Verifying..." : "Sign In"}
             </Button>
           </form>
-          <div className="mt-6 text-center text-sm">
-            Don't have an account?{" "}
-            <Link href="/auth/signup" className="text-primary font-bold hover:underline">
-              Join Us Today
+          <div className="mt-8 text-center text-xs font-bold text-muted-foreground uppercase tracking-widest">
+            New to the group?{" "}
+            <Link href="/auth/signup" className="text-primary hover:underline">
+              Create Account
             </Link>
           </div>
         </CardContent>

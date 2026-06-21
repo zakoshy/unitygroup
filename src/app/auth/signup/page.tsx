@@ -2,6 +2,7 @@
 "use client"
 
 import { useState } from "react";
+import Image from "next/image";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc, collection, getDocs, limit, query } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
@@ -27,7 +28,6 @@ export default function SignupPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      // Check if this is the first user to sign up
       const usersRef = collection(db, "users");
       const q = query(usersRef, limit(1));
       const querySnapshot = await getDocs(q);
@@ -36,7 +36,6 @@ export default function SignupPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // Initialize user profile in Firestore
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         name,
@@ -47,8 +46,8 @@ export default function SignupPage() {
       });
 
       toast({
-        title: "Welcome!",
-        description: isFirstUser ? "Account created as System Administrator." : "Registration successful.",
+        title: isFirstUser ? "Admin Access Granted" : "Welcome!",
+        description: isFirstUser ? "You have been registered as the System Administrator." : "Registration successful.",
       });
 
       router.push("/dashboard");
@@ -64,16 +63,23 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-      <Card className="w-full max-w-md shadow-2xl border-none">
-        <CardHeader className="space-y-1 flex flex-col items-center">
-          <div className="bg-primary w-12 h-12 rounded-xl flex items-center justify-center mb-4">
-            <Rocket className="h-7 w-7 text-white" />
+    <div className="min-h-screen flex items-center justify-center p-4 bg-background font-body">
+      <Card className="w-full max-w-md shadow-2xl border-none rounded-[32px] overflow-hidden">
+        <CardHeader className="space-y-4 flex flex-col items-center pt-10">
+          <div className="relative w-20 h-20 bg-white p-2 rounded-2xl shadow-xl ring-8 ring-primary/5">
+            <Image 
+              src="/logo.png" 
+              alt="Logo" 
+              fill 
+              className="object-contain"
+            />
           </div>
-          <CardTitle className="text-2xl font-headline font-bold">Join Unity Youth</CardTitle>
-          <CardDescription>Create your account and start your journey</CardDescription>
+          <div className="text-center">
+            <CardTitle className="text-3xl font-headline font-black text-primary tracking-tighter uppercase">Join Unity</CardTitle>
+            <CardDescription className="font-bold text-muted-foreground uppercase tracking-widest text-[10px] mt-1">Embark on your leadership journey</CardDescription>
+          </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pb-10">
           <form onSubmit={handleSignup} className="space-y-4">
              <div className="space-y-2">
               <Input
@@ -81,7 +87,7 @@ export default function SignupPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="h-11"
+                className="h-12 rounded-xl bg-muted/30 border-none font-medium px-5"
               />
             </div>
             <div className="space-y-2">
@@ -91,7 +97,7 @@ export default function SignupPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="h-11"
+                className="h-12 rounded-xl bg-muted/30 border-none font-medium px-5"
               />
             </div>
              <div className="space-y-2">
@@ -100,7 +106,7 @@ export default function SignupPage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 required
-                className="h-11"
+                className="h-12 rounded-xl bg-muted/30 border-none font-medium px-5"
               />
             </div>
             <div className="space-y-2 relative">
@@ -110,24 +116,24 @@ export default function SignupPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="h-11 pr-10"
+                className="h-12 rounded-xl bg-muted/30 border-none font-medium px-5 pr-12"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
-            <Button type="submit" className="w-full h-11 text-base font-semibold" disabled={loading}>
+            <Button type="submit" className="w-full h-12 text-sm font-black uppercase tracking-widest rounded-xl shadow-xl shadow-primary/20" disabled={loading}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              {loading ? "Creating Account..." : "Sign Up"}
+              {loading ? "Creating..." : "Sign Up"}
             </Button>
           </form>
-          <div className="mt-6 text-center text-sm">
-            Already have an account?{" "}
-            <Link href="/auth/login" className="text-primary font-bold hover:underline">
+          <div className="mt-8 text-center text-xs font-bold text-muted-foreground uppercase tracking-widest">
+            Already a member?{" "}
+            <Link href="/auth/login" className="text-primary hover:underline">
               Log In
             </Link>
           </div>
