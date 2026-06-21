@@ -25,15 +25,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setUser(firebaseUser);
       
       if (firebaseUser) {
+        // If user is logged in, listen for their profile document
         const userRef = doc(db, "users", firebaseUser.uid);
         const unsubscribeProfile = onSnapshot(userRef, (docSnap) => {
           if (docSnap.exists()) {
             setProfile(docSnap.data() as UserProfile);
           } else {
-            console.warn("User authenticated but no profile found in Firestore.");
+            console.warn("User authenticated but profile doc not yet available in Firestore.");
             setProfile(null);
           }
-          // We set loading to false here because we've attempted to sync the profile.
+          // Crucial: Set loading to false once the listener has fired once
           setLoading(false);
         }, (error) => {
           console.error("Profile sync error:", error);

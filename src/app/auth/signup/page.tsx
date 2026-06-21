@@ -54,7 +54,7 @@ export default function SignupPage() {
       await setDoc(doc(db, "users", user.uid), userData);
 
       // 4. Force Sign Out to clear session before login redirect
-      // This ensures a clean slate for the login page
+      // This ensures a clean slate for the login page and prevents race conditions
       await signOut(auth);
 
       toast({

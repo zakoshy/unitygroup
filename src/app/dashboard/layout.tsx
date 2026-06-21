@@ -46,7 +46,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
 
   if (!user) return null;
 
-  // Handle case where profile is not found in Firestore
+  // Handle case where profile is not found in Firestore yet
   if (!profile && !loading) {
     return (
       <div className="h-screen flex items-center justify-center bg-background p-4">
@@ -55,10 +55,10 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
             <AlertCircle className="h-10 w-10" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-2xl font-black uppercase tracking-tighter text-primary">Identity Not Found</h2>
+            <h2 className="text-2xl font-black uppercase tracking-tighter text-primary">Identity Syncing</h2>
             <p className="text-xs text-muted-foreground font-medium leading-relaxed">
-              We recognized your account, but your membership profile hasn't synchronized yet. 
-              Please try refreshing or contact the administrator if this persists.
+              We recognized your account, but your membership profile hasn't fully synchronized across our servers yet. 
+              This usually takes just a few seconds.
             </p>
           </div>
           <Button onClick={() => window.location.reload()} className="w-full h-12 rounded-xl font-bold uppercase tracking-widest">
