@@ -1,8 +1,8 @@
 
 'use client';
 
-// Firebase configuration object. These values are typically provided by environment variables
-// but must be present for the Firebase SDK to initialize correctly.
+// Firebase configuration object. These values are provided by environment variables
+// for security and flexibility across different environments.
 export const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "",
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "",

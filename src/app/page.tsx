@@ -6,14 +6,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Users, Target, Rocket, Calendar, ArrowRight } from "lucide-react";
+import { Users, Target, Rocket, Calendar, ArrowRight, ShieldCheck, Heart, Sparkles } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function LandingPage() {
   const [currentYear, setCurrentYear] = useState<number | null>(null);
 
   useEffect(() => {
-    // Handle hydration-safe year update
     setCurrentYear(new Date().getFullYear());
   }, []);
 
@@ -33,12 +32,10 @@ export default function LandingPage() {
           </Link>
           <nav className="ml-auto flex gap-4 sm:gap-6 items-center">
             <Link className="text-sm font-medium hover:text-primary transition-colors hidden sm:block" href="#about">About</Link>
+            <Link className="text-sm font-medium hover:text-primary transition-colors hidden sm:block" href="#vision">Vision</Link>
             <Link className="text-sm font-medium hover:text-primary transition-colors hidden sm:block" href="#events">Events</Link>
-            <Link href="/auth/login">
-              <Button variant="ghost" size="sm">Log In</Button>
-            </Link>
             <Link href="/auth/signup">
-              <Button size="sm">Join Us</Button>
+              <Button size="sm" className="font-bold">Join Us</Button>
             </Link>
           </nav>
         </div>
@@ -53,21 +50,21 @@ export default function LandingPage() {
                 src={heroImage.imageUrl} 
                 alt="Youth Group Background" 
                 fill 
-                className="object-cover opacity-80 brightness-75"
+                className="object-cover brightness-[0.4]"
                 priority
                 data-ai-hint="youth group"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/40 to-black/20"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent"></div>
           </div>
 
           <div className="container px-4 md:px-6 relative z-10 mx-auto">
             <div className="flex flex-col items-center space-y-8 text-center">
               <div className="space-y-4 max-w-4xl">
-                <h1 className="text-4xl font-extrabold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl text-white font-headline leading-tight drop-shadow-lg">
+                <h1 className="text-4xl font-extrabold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl text-white font-headline leading-tight">
                   Empowering the Next Generation of Leaders
                 </h1>
-                <p className="mx-auto max-w-[800px] text-white/95 text-lg md:text-2xl font-medium drop-shadow-md">
+                <p className="mx-auto max-w-[800px] text-white/95 text-lg md:text-2xl font-medium">
                   Unity Youth Group is a professional platform dedicated to fostering growth, providing mentorship, and creating a supportive community for young visionaries.
                 </p>
               </div>
@@ -78,7 +75,7 @@ export default function LandingPage() {
                   </Button>
                 </Link>
                 <Link href="#about">
-                  <Button size="lg" variant="outline" className="font-bold text-lg px-10 py-8 text-white border-white border-2 hover:bg-white/20 backdrop-blur-md transition-all shadow-lg opacity-100 bg-white/10">
+                  <Button size="lg" variant="outline" className="font-bold text-lg px-10 py-8 text-white border-white border-2 hover:bg-white/20 backdrop-blur-md transition-all shadow-lg bg-transparent">
                     Learn More
                   </Button>
                 </Link>
@@ -87,8 +84,47 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Vision/Mission/Motto - Side-by-side layout */}
-        <section id="about" className="w-full py-20 bg-background">
+        {/* About Section */}
+        <section id="about" className="w-full py-24 bg-white">
+          <div className="container mx-auto px-4 md:px-6">
+            <div className="grid gap-12 lg:grid-cols-2 items-center">
+              <div className="space-y-6">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-widest">
+                  <Sparkles className="h-3 w-3" /> Discover Unity
+                </div>
+                <h2 className="text-3xl font-bold font-headline text-primary sm:text-5xl">Who We Are</h2>
+                <p className="text-muted-foreground text-lg leading-relaxed">
+                  Founded on the principles of integrity and collaboration, Unity Youth Group is more than just an organization—it's a movement. We believe that by uniting the diverse talents of young people, we can tackle the challenges of tomorrow today.
+                </p>
+                <p className="text-muted-foreground text-lg leading-relaxed">
+                  Our community provides a safe space for experimentation, leadership development, and networking. From financial literacy to community service, we equip our members with the tools they need to succeed in a rapidly changing world.
+                </p>
+                <div className="grid grid-cols-2 gap-6 pt-4">
+                  <div className="flex flex-col">
+                    <span className="text-3xl font-bold text-primary">500+</span>
+                    <span className="text-sm font-medium text-muted-foreground">Active Members</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-3xl font-bold text-secondary">50+</span>
+                    <span className="text-sm font-medium text-muted-foreground">Annual Events</span>
+                  </div>
+                </div>
+              </div>
+              <div className="relative aspect-square rounded-3xl overflow-hidden shadow-2xl">
+                <Image 
+                  src="https://picsum.photos/seed/youth-about/800/800" 
+                  alt="Our community" 
+                  fill 
+                  className="object-cover"
+                  data-ai-hint="youth collaboration"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Vision/Mission/Motto */}
+        <section id="vision" className="w-full py-20 bg-muted/20">
           <div className="container mx-auto px-4 md:px-6">
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               <Card className="border-none shadow-xl bg-white hover:shadow-2xl transition-all border-t-4 border-t-primary">
@@ -109,10 +145,10 @@ export default function LandingPage() {
                   <p className="text-muted-foreground leading-relaxed">Providing mentorship, financial guidance, and a collaborative network to transform ideas into tangible impact.</p>
                 </CardContent>
               </Card>
-              <Card className="border-none shadow-xl bg-white hover:shadow-2xl transition-all border-t-4 border-t-primary sm:col-span-2 lg:col-span-1">
+              <Card className="border-none shadow-xl bg-white hover:shadow-2xl transition-all border-t-4 border-t-primary">
                 <CardContent className="pt-10 text-center space-y-4 pb-10 h-full flex flex-col items-center justify-center">
                   <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-2">
-                    <Users className="h-8 w-8 text-primary" />
+                    <Heart className="h-8 w-8 text-primary" />
                   </div>
                   <h3 className="text-2xl font-bold font-headline">Our Motto</h3>
                   <p className="text-muted-foreground italic font-medium">"Empowerment through Unity, Progress through Purpose."</p>
@@ -123,7 +159,7 @@ export default function LandingPage() {
         </section>
 
         {/* Events Preview */}
-        <section id="events" className="w-full py-20 bg-muted/30">
+        <section id="events" className="w-full py-20 bg-white">
           <div className="container px-4 md:px-6 mx-auto">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-16">
               <h2 className="text-3xl font-bold font-headline text-primary sm:text-5xl">Upcoming Sessions</h2>
@@ -176,9 +212,8 @@ export default function LandingPage() {
           
           <nav className="flex flex-wrap justify-center gap-8 md:gap-12">
             <Link className="text-sm font-semibold hover:text-secondary transition-colors uppercase tracking-widest" href="#about">About Us</Link>
+            <Link className="text-sm font-semibold hover:text-secondary transition-colors uppercase tracking-widest" href="#vision">Vision</Link>
             <Link className="text-sm font-semibold hover:text-secondary transition-colors uppercase tracking-widest" href="#events">Events</Link>
-            <Link className="text-sm font-semibold hover:text-secondary transition-colors uppercase tracking-widest" href="#">Terms</Link>
-            <Link className="text-sm font-semibold hover:text-secondary transition-colors uppercase tracking-widest" href="#">Privacy</Link>
             <Link className="text-sm font-semibold hover:text-secondary transition-colors uppercase tracking-widest" href="#">Contact</Link>
           </nav>
 
