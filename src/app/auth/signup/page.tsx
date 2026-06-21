@@ -4,7 +4,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { createUserWithEmailAndPassword, signOut } from "firebase/auth";
-import { doc, setDoc, collection, getDocs, limit, query } from "firebase/firestore";
+import { doc, setDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Eye, EyeOff, Loader2, Sparkles, ArrowLeft } from "lucide-react";
+
+const ADMIN_EMAIL = "edwinoshome@gmail.com";
 
 export default function SignupPage() {
   const [name, setName] = useState("");
@@ -33,18 +35,15 @@ export default function SignupPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, email.trim(), password);
       const user = userCredential.user;
 
-      // 2. Determine Role
-      const usersRef = collection(db, "users");
-      const q = query(usersRef, limit(1));
-      const querySnapshot = await getDocs(q);
-      const isFirstUser = querySnapshot.empty;
+      // 2. Determine Role based on specific admin email
+      const role = email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() ? "admin" : "member";
 
       const userData = {
         uid: user.uid,
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim(),
-        role: isFirstUser ? "admin" : "member",
+        role: role,
         createdAt: Date.now(),
         imageUrl: "",
       };
@@ -52,15 +51,15 @@ export default function SignupPage() {
       // 3. Create Firestore Document
       await setDoc(doc(db, "users", user.uid), userData);
 
-      // 4. Force Sign Out for security and faster redirect to login
+      // 4. Force Sign Out to clear session before login redirect
       await signOut(auth);
 
       toast({
-        title: isFirstUser ? "System Bootstrapped" : "Account Created",
-        description: "Registration successful. Please log in with your credentials.",
+        title: "Account Created",
+        description: `Registration successful as ${role}. Please log in.`,
       });
 
-      // 5. Redirect instantly to Login as requested
+      // 5. Redirect instantly to Login
       router.push("/auth/login");
     } catch (error: any) {
       toast({
@@ -142,7 +141,7 @@ export default function SignupPage() {
             </div>
             <Button type="submit" className="w-full h-12 text-sm font-black uppercase tracking-widest rounded-xl shadow-xl shadow-primary/20 transition-all active:scale-95" disabled={loading}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              {loading ? "Initializing..." : "Register Now"}
+              {loading ? "Registering..." : "Register Now"}
             </Button>
           </form>
           <div className="mt-8 text-center space-y-4">
