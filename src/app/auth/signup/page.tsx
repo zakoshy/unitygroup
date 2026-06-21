@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Eye, EyeOff, Loader2, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Loader2, Sparkles, ArrowLeft } from "lucide-react";
 
 export default function SignupPage() {
   const [name, setName] = useState("");
@@ -76,7 +76,7 @@ export default function SignupPage() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-background font-body">
       <Card className="w-full max-w-md shadow-2xl border-none rounded-[32px] overflow-hidden bg-white">
         <CardHeader className="space-y-4 flex flex-col items-center pt-10">
-          <div className="relative w-20 h-20 bg-white p-2 rounded-2xl shadow-xl ring-8 ring-primary/5 group">
+          <Link href="/" className="relative w-20 h-20 bg-white p-2 rounded-2xl shadow-xl ring-8 ring-primary/5 group hover:scale-105 transition-transform">
             <Image 
               src="/logo.png" 
               alt="Logo" 
@@ -87,7 +87,7 @@ export default function SignupPage() {
             <div className="absolute -top-2 -right-2 bg-secondary rounded-full p-1.5 shadow-lg">
               <Sparkles className="h-3 w-3 text-primary" />
             </div>
-          </div>
+          </Link>
           <div className="text-center">
             <CardTitle className="text-3xl font-headline font-black text-primary tracking-tighter uppercase">Join Unity</CardTitle>
             <CardDescription className="font-bold text-muted-foreground uppercase tracking-widest text-[10px] mt-1">Embark on your leadership journey</CardDescription>
@@ -145,10 +145,15 @@ export default function SignupPage() {
               {loading ? "Initializing..." : "Register Now"}
             </Button>
           </form>
-          <div className="mt-8 text-center text-xs font-bold text-muted-foreground uppercase tracking-widest">
-            Already a member?{" "}
-            <Link href="/auth/login" className="text-primary hover:underline transition-colors">
-              Log In
+          <div className="mt-8 text-center space-y-4">
+            <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
+              Already a member?{" "}
+              <Link href="/auth/login" className="text-primary hover:underline transition-colors">
+                Log In
+              </Link>
+            </div>
+            <Link href="/" className="inline-flex items-center gap-2 text-[10px] font-black text-muted-foreground/50 hover:text-primary uppercase tracking-[0.2em] transition-colors group">
+              <ArrowLeft className="h-3 w-3 group-hover:-translate-x-1 transition-transform" /> Return to Site
             </Link>
           </div>
         </CardContent>
