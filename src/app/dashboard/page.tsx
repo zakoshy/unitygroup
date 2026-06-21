@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { collection, query, onSnapshot, getCountFromServer, getDocs } from "firebase/firestore";
+import { collection, query, onSnapshot, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Users, Wallet, Calendar, FileText, Vote, Plus, ArrowUpRight, ShieldCheck, UserCircle, Settings, Loader2 } from "lucide-react";
@@ -38,23 +38,34 @@ export default function DashboardHome() {
       setStats(prev => ({ ...prev, upcomingSessions: snap.size }));
     });
 
-    // Asset calculation (Admin/Treasurer view all, member view own)
+    // Asset calculation (Iterate contributions to find total KSH)
     const fetchAssets = async () => {
-      let total = 0;
-      const contributionsRef = collection(db, "contributions");
-      
-      // Note: This is a shallow fetch for demo. In production with large data, 
-      // use a separate 'system_stats' document updated via Cloud Functions.
-      const snapshot = await getDocs(contributionsRef);
-      snapshot.forEach(doc => {
-        // Since the structure is contributions/{userId}/{year}, we iterate recursively or fetch flat
-        // For simplicity here, we assume a small group.
-        const data = doc.data();
-        if (data.total) total += data.total;
-      });
-      
-      setStats(prev => ({ ...prev, totalAssets: total }));
-      setLoading(false);
+      try {
+        let total = 0;
+        const usersSnap = await getDocs(collection(db, "users"));
+        
+        // For each user, we look for their contributions in current year
+        const currentYear = new Date().getFullYear().toString();
+        
+        // Use a loop to fetch totals. For larger groups, this should be a cloud function aggregation.
+        const contributionPromises = usersSnap.docs.map(userDoc => 
+          getDocs(collection(db, "contributions", userDoc.id, currentYear))
+        );
+        
+        const snapshots = await Promise.all(contributionPromises);
+        snapshots.forEach(snap => {
+          snap.forEach(doc => {
+            const data = doc.data();
+            if (data.total) total += data.total;
+          });
+        });
+        
+        setStats(prev => ({ ...prev, totalAssets: total }));
+      } catch (e) {
+        console.error("Error fetching financial stats:", e);
+      } finally {
+        setLoading(false);
+      }
     };
 
     fetchAssets();
@@ -189,7 +200,7 @@ export default function DashboardHome() {
                 </Button>
               </Link>
             )}
-             {['treasurer', 'admin'].includes(profile.role) && (
+             {['treasurer', 'admin', 'chairperson'].includes(profile.role) && (
               <Link href="/dashboard/contributions">
                 <Button className="w-full justify-start gap-4 h-16 bg-primary/5 text-primary hover:bg-primary/10 border-2 border-primary/10 rounded-2xl group">
                   <div className="bg-primary rounded-xl p-2 group-hover:scale-110 transition-transform">
