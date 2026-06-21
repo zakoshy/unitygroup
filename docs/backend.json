@@ -1,0 +1,68 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Information about a youth group member and their organizational role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "chairperson", "secretary", "coordinator", "treasurer", "member"] },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["uid", "name", "email", "role", "createdAt"]
+    },
+    "Contribution": {
+      "title": "Financial Contribution",
+      "description": "Annual record of a member's monthly contributions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "year": { "type": "number" },
+        "months": {
+          "type": "object",
+          "additionalProperties": { "type": "number" }
+        },
+        "total": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["uid", "year", "months", "total", "updatedAt"]
+    },
+    "MeetingMinutes": {
+      "title": "Meeting Minutes",
+      "description": "Official records of group meetings, often AI-generated.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "attendees": { "type": "array", "items": { "type": "string" } },
+        "agendaItems": { "type": "array" },
+        "processedFrom": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["title", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Storage for user profile and role data."
+    },
+    "/contributions/{userId}/{year}": {
+      "schema": "Contribution",
+      "description": "Annual contribution records for each user."
+    },
+    "/minutes/{minuteId}": {
+      "schema": "MeetingMinutes",
+      "description": "Storage for all meeting records."
+    }
+  }
+}

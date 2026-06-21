@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react";
@@ -12,6 +13,7 @@ export default function LandingPage() {
   const [currentYear, setCurrentYear] = useState<number | null>(null);
 
   useEffect(() => {
+    // Handle hydration-safe year update
     setCurrentYear(new Date().getFullYear());
   }, []);
 
@@ -45,21 +47,18 @@ export default function LandingPage() {
       <main className="flex-1">
         {/* Hero Section */}
         <section className="relative w-full py-24 md:py-36 lg:py-56 flex items-center justify-center overflow-hidden">
-          {/* Background Image - Made more visible and less blurry */}
           <div className="absolute inset-0 z-0">
             {heroImage && (
               <Image 
                 src={heroImage.imageUrl} 
                 alt="Youth Group Background" 
                 fill 
-                className="object-cover"
+                className="object-cover opacity-80 brightness-75"
                 priority
-                data-ai-hint="youth empowerment"
+                data-ai-hint="youth group"
               />
             )}
-            {/* Darkened overlay for text legibility while keeping image clear */}
-            <div className="absolute inset-0 bg-black/40"></div>
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-black/20"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/40 to-black/20"></div>
           </div>
 
           <div className="container px-4 md:px-6 relative z-10 mx-auto">
@@ -74,12 +73,12 @@ export default function LandingPage() {
               </div>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link href="/auth/signup">
-                  <Button size="lg" variant="secondary" className="font-bold text-lg px-10 py-8 shadow-2xl hover:scale-105 transition-transform">
+                  <Button size="lg" className="font-bold text-lg px-10 py-8 shadow-2xl hover:scale-105 transition-transform bg-primary">
                     Join Our Mission <ArrowRight className="ml-2 h-5 w-5" />
                   </Button>
                 </Link>
                 <Link href="#about">
-                  <Button size="lg" variant="outline" className="font-bold text-lg px-10 py-8 text-white border-white border-2 hover:bg-white/20 backdrop-blur-md transition-all shadow-lg">
+                  <Button size="lg" variant="outline" className="font-bold text-lg px-10 py-8 text-white border-white border-2 hover:bg-white/20 backdrop-blur-md transition-all shadow-lg opacity-100 bg-white/10">
                     Learn More
                   </Button>
                 </Link>
@@ -89,35 +88,37 @@ export default function LandingPage() {
         </section>
 
         {/* Vision/Mission/Motto - Side-by-side layout */}
-        <section id="about" className="w-full py-20 bg-background mx-auto container px-4 md:px-6">
-          <div className="grid gap-8 md:grid-cols-3">
-            <Card className="border-none shadow-xl bg-white hover:shadow-2xl transition-all border-t-4 border-t-primary">
-              <CardContent className="pt-10 text-center space-y-4 pb-10 h-full flex flex-col items-center justify-center">
-                <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-2">
-                  <Target className="h-8 w-8 text-primary" />
-                </div>
-                <h3 className="text-2xl font-bold font-headline">Our Vision</h3>
-                <p className="text-muted-foreground leading-relaxed">To become a global beacon of empowerment, where every young person has the resources to thrive and lead.</p>
-              </CardContent>
-            </Card>
-            <Card className="border-none shadow-xl bg-white hover:shadow-2xl transition-all border-t-4 border-t-secondary">
-              <CardContent className="pt-10 text-center space-y-4 pb-10 h-full flex flex-col items-center justify-center">
-                <div className="mx-auto w-16 h-16 rounded-2xl bg-secondary/10 flex items-center justify-center mb-2">
-                  <Rocket className="h-8 w-8 text-secondary" />
-                </div>
-                <h3 className="text-2xl font-bold font-headline">Our Mission</h3>
-                <p className="text-muted-foreground leading-relaxed">Providing mentorship, financial guidance, and a collaborative network to transform ideas into tangible impact.</p>
-              </CardContent>
-            </Card>
-            <Card className="border-none shadow-xl bg-white hover:shadow-2xl transition-all border-t-4 border-t-primary">
-              <CardContent className="pt-10 text-center space-y-4 pb-10 h-full flex flex-col items-center justify-center">
-                <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-2">
-                  <Users className="h-8 w-8 text-primary" />
-                </div>
-                <h3 className="text-2xl font-bold font-headline">Our Motto</h3>
-                <p className="text-muted-foreground italic font-medium">"Empowerment through Unity, Progress through Purpose."</p>
-              </CardContent>
-            </Card>
+        <section id="about" className="w-full py-20 bg-background">
+          <div className="container mx-auto px-4 md:px-6">
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              <Card className="border-none shadow-xl bg-white hover:shadow-2xl transition-all border-t-4 border-t-primary">
+                <CardContent className="pt-10 text-center space-y-4 pb-10 h-full flex flex-col items-center justify-center">
+                  <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-2">
+                    <Target className="h-8 w-8 text-primary" />
+                  </div>
+                  <h3 className="text-2xl font-bold font-headline">Our Vision</h3>
+                  <p className="text-muted-foreground leading-relaxed">To become a global beacon of empowerment, where every young person has the resources to thrive and lead.</p>
+                </CardContent>
+              </Card>
+              <Card className="border-none shadow-xl bg-white hover:shadow-2xl transition-all border-t-4 border-t-secondary">
+                <CardContent className="pt-10 text-center space-y-4 pb-10 h-full flex flex-col items-center justify-center">
+                  <div className="mx-auto w-16 h-16 rounded-2xl bg-secondary/10 flex items-center justify-center mb-2">
+                    <Rocket className="h-8 w-8 text-secondary" />
+                  </div>
+                  <h3 className="text-2xl font-bold font-headline">Our Mission</h3>
+                  <p className="text-muted-foreground leading-relaxed">Providing mentorship, financial guidance, and a collaborative network to transform ideas into tangible impact.</p>
+                </CardContent>
+              </Card>
+              <Card className="border-none shadow-xl bg-white hover:shadow-2xl transition-all border-t-4 border-t-primary sm:col-span-2 lg:col-span-1">
+                <CardContent className="pt-10 text-center space-y-4 pb-10 h-full flex flex-col items-center justify-center">
+                  <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-2">
+                    <Users className="h-8 w-8 text-primary" />
+                  </div>
+                  <h3 className="text-2xl font-bold font-headline">Our Motto</h3>
+                  <p className="text-muted-foreground italic font-medium">"Empowerment through Unity, Progress through Purpose."</p>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </section>
 
@@ -173,13 +174,13 @@ export default function LandingPage() {
             <h2 className="font-headline font-bold text-3xl tracking-tight">Unity Youth Group</h2>
           </div>
           
-          <div className="flex flex-wrap justify-center gap-8 md:gap-12">
+          <nav className="flex flex-wrap justify-center gap-8 md:gap-12">
             <Link className="text-sm font-semibold hover:text-secondary transition-colors uppercase tracking-widest" href="#about">About Us</Link>
             <Link className="text-sm font-semibold hover:text-secondary transition-colors uppercase tracking-widest" href="#events">Events</Link>
             <Link className="text-sm font-semibold hover:text-secondary transition-colors uppercase tracking-widest" href="#">Terms</Link>
             <Link className="text-sm font-semibold hover:text-secondary transition-colors uppercase tracking-widest" href="#">Privacy</Link>
             <Link className="text-sm font-semibold hover:text-secondary transition-colors uppercase tracking-widest" href="#">Contact</Link>
-          </div>
+          </nav>
 
           <div className="w-full max-w-2xl h-px bg-white/10" />
 
