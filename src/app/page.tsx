@@ -88,9 +88,9 @@ export default function LandingPage() {
 
         {/* Vision/Mission/Motto */}
         <section id="about" className="w-full py-16 md:py-24 bg-background mx-auto container px-4 md:px-6">
-          <div className="grid gap-12 lg:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3">
             <Card className="border-none shadow-lg bg-white hover:shadow-xl transition-shadow border-t-4 border-t-primary">
-              <CardContent className="pt-8 text-center space-y-4 pb-8">
+              <CardContent className="pt-8 text-center space-y-4 pb-8 h-full flex flex-col items-center justify-center">
                 <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-2">
                   <Target className="h-7 w-7 text-primary" />
                 </div>
@@ -99,7 +99,7 @@ export default function LandingPage() {
               </CardContent>
             </Card>
             <Card className="border-none shadow-lg bg-white hover:shadow-xl transition-shadow border-t-4 border-t-secondary">
-              <CardContent className="pt-8 text-center space-y-4 pb-8">
+              <CardContent className="pt-8 text-center space-y-4 pb-8 h-full flex flex-col items-center justify-center">
                 <div className="mx-auto w-14 h-14 rounded-2xl bg-secondary/10 flex items-center justify-center mb-2">
                   <Rocket className="h-7 w-7 text-secondary" />
                 </div>
@@ -108,7 +108,7 @@ export default function LandingPage() {
               </CardContent>
             </Card>
             <Card className="border-none shadow-lg bg-white hover:shadow-xl transition-shadow border-t-4 border-t-primary">
-              <CardContent className="pt-8 text-center space-y-4 pb-8">
+              <CardContent className="pt-8 text-center space-y-4 pb-8 h-full flex flex-col items-center justify-center">
                 <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-2">
                   <Users className="h-7 w-7 text-primary" />
                 </div>
