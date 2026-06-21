@@ -1,5 +1,6 @@
 "use client"
 
+import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Users, Wallet, Calendar, FileText, Vote, Plus, ArrowUpRight } from "lucide-react";
@@ -18,8 +19,15 @@ const dummyData = [
 
 export default function DashboardHome() {
   const { profile } = useAuth();
+  const [currentYear, setCurrentYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
 
   if (!profile) return null;
+
+  const displayYear = currentYear || 2025;
 
   const roleLabels: Record<string, string> = {
     member: "Member Dashboard",
@@ -94,7 +102,7 @@ export default function DashboardHome() {
         <Card className="lg:col-span-4 border-none shadow-md">
           <CardHeader>
             <CardTitle className="font-headline">Contribution Performance</CardTitle>
-            <CardDescription>Monthly group contributions for 2024</CardDescription>
+            <CardDescription>Monthly group contributions for {displayYear}</CardDescription>
           </CardHeader>
           <CardContent className="pl-2 h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -196,7 +204,7 @@ export default function DashboardHome() {
              <div className="space-y-4">
                <div className="p-4 rounded-xl border border-secondary/20 bg-secondary/5">
                  <h4 className="font-bold text-sm text-secondary-foreground">Annual Membership Fee Update</h4>
-                 <p className="text-xs text-muted-foreground mt-1">Please note the slight adjustment in monthly contributions starting January 2025.</p>
+                 <p className="text-xs text-muted-foreground mt-1">Please note the slight adjustment in monthly contributions starting January {displayYear + 1}.</p>
                </div>
                 <div className="p-4 rounded-xl border border-primary/20 bg-primary/5">
                  <h4 className="font-bold text-sm text-primary">New AI Minutes Tool Available</h4>

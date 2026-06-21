@@ -1,5 +1,6 @@
 "use client"
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,13 @@ import { Users, Target, Rocket, Calendar, ArrowRight } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function LandingPage() {
+  const [currentYear, setCurrentYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
+
+  const displayYear = currentYear || 2025;
   const heroImage = PlaceHolderImages.find(img => img.id === 'hero');
 
   return (
@@ -139,7 +147,7 @@ export default function LandingPage() {
                   <CardContent className="p-8">
                     <div className="flex items-center text-sm text-primary font-bold mb-3 uppercase tracking-wider">
                       <Calendar className="mr-2 h-4 w-4" />
-                      Nov {i + 15}, 2024
+                      Nov {i + 15}, {displayYear}
                     </div>
                     <h3 className="text-2xl font-bold font-headline mb-3 group-hover:text-primary transition-colors">Youth Summit #{i}</h3>
                     <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2">Join us for an inspiring session on modern leadership and community building strategies.</p>
@@ -154,21 +162,32 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="w-full py-10 bg-primary text-white">
-        <div className="container px-4 md:px-6 mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="flex items-center gap-3">
-            <div className="bg-white p-1.5 rounded-lg">
-              <Rocket className="h-6 w-6 text-primary" />
+      <footer className="w-full py-12 bg-primary text-white">
+        <div className="container px-4 md:px-6 mx-auto flex flex-col items-center text-center gap-8">
+          <div className="flex flex-col items-center gap-4">
+            <div className="bg-white p-2 rounded-xl shadow-lg">
+              <Rocket className="h-8 w-8 text-primary" />
             </div>
-            <span className="font-headline font-bold text-xl">Unity Youth Group</span>
+            <h2 className="font-headline font-bold text-2xl tracking-tight">Unity Youth Group</h2>
           </div>
-          <div className="flex flex-col items-center md:items-end gap-2">
-            <p className="text-sm text-primary-foreground/70 font-medium">© 2024 Unity Youth Group. Empowerment through Purpose.</p>
-            <div className="flex gap-6">
-              <Link className="text-sm font-bold hover:text-secondary transition-colors" href="#">Terms</Link>
-              <Link className="text-sm font-bold hover:text-secondary transition-colors" href="#">Privacy</Link>
-              <Link className="text-sm font-bold hover:text-secondary transition-colors" href="#">Contact</Link>
-            </div>
+          
+          <div className="flex flex-wrap justify-center gap-8">
+            <Link className="text-sm font-bold hover:text-secondary transition-colors" href="#about">About Us</Link>
+            <Link className="text-sm font-bold hover:text-secondary transition-colors" href="#events">Events</Link>
+            <Link className="text-sm font-bold hover:text-secondary transition-colors" href="#">Terms</Link>
+            <Link className="text-sm font-bold hover:text-secondary transition-colors" href="#">Privacy</Link>
+            <Link className="text-sm font-bold hover:text-secondary transition-colors" href="#">Contact</Link>
+          </div>
+
+          <div className="w-full max-w-md h-px bg-white/10" />
+
+          <div className="space-y-2">
+            <p className="text-sm text-primary-foreground/70 font-medium">
+              © {displayYear} Unity Youth Group. Empowerment through Purpose.
+            </p>
+            <p className="text-xs text-primary-foreground/50 italic font-light">
+              Built with unity for the leaders of tomorrow.
+            </p>
           </div>
         </div>
       </footer>
