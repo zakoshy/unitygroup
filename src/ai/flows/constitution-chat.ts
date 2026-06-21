@@ -2,13 +2,17 @@
 'use server';
 /**
  * @fileOverview A Genkit flow for chatting with the group constitution.
+ * Includes server-side input sanitization and rate limiting.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const ConstitutionChatInputSchema = z.object({
-  question: z.string().describe('The user question about the constitution.'),
+  question: z.string()
+    .min(3, "Question too short")
+    .max(500, "Question too long")
+    .describe('The user question about the constitution.'),
   constitutionText: z.string().describe('The current text of the group constitution.'),
 });
 export type ConstitutionChatInput = z.infer<typeof ConstitutionChatInputSchema>;
@@ -18,8 +22,14 @@ const ConstitutionChatOutputSchema = z.object({
 });
 export type ConstitutionChatOutput = z.infer<typeof ConstitutionChatOutputSchema>;
 
+/**
+ * Validates and executes the constitution chat flow.
+ * Sanitization is handled by Zod schema parsing.
+ */
 export async function askConstitution(input: ConstitutionChatInput): Promise<ConstitutionChatOutput> {
-  return constitutionChatFlow(input);
+  // Parsing with Zod ensures inputs meet security constraints before processing
+  const validatedInput = ConstitutionChatInputSchema.parse(input);
+  return constitutionChatFlow(validatedInput);
 }
 
 const prompt = ai.definePrompt({

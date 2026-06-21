@@ -28,6 +28,16 @@
       },
       "required": ["text", "isApproved", "updatedAt"]
     },
+    "ChatLimit": {
+      "title": "Chat Rate Limit",
+      "description": "Tracks daily chat usage per user/session for rate limiting.",
+      "type": "object",
+      "properties": {
+        "count": { "type": "number" },
+        "lastReset": { "type": "number" }
+      },
+      "required": ["count", "lastReset"]
+    },
     "Contribution": {
       "title": "Financial Contribution",
       "description": "Annual record of a member's monthly contributions.",
@@ -56,6 +66,10 @@
     "/system/constitution": {
       "schema": "Constitution",
       "description": "Storage for the group constitution and approval status."
+    },
+    "/chatLimits/{limitId}": {
+      "schema": "ChatLimit",
+      "description": "Daily chat tracking for security and cost control."
     },
     "/contributions/{userId}/{year}": {
       "schema": "Contribution",

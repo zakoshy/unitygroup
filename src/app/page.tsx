@@ -4,10 +4,16 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Users, Target, Rocket, Calendar, ArrowRight, ShieldCheck, Heart, Sparkles, BookOpen } from "lucide-react";
-import ConstitutionChat from "@/components/landing/ConstitutionChat";
+
+// Lazy load the Chatbot to improve initial page load performance
+const ConstitutionChat = dynamic(() => import("@/components/landing/ConstitutionChat"), {
+  ssr: false,
+  loading: () => <div className="fixed bottom-6 right-6 w-14 h-14 bg-muted rounded-full animate-pulse shadow-xl" />
+});
 
 export default function LandingPage() {
   const [currentYear, setCurrentYear] = useState<number | null>(null);
@@ -137,7 +143,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Vision/Mission/Motto */}
+        {/* Core Pillars */}
         <section id="vision" className="w-full py-24 md:py-32 bg-slate-50">
           <div className="container mx-auto px-4 md:px-6">
              <div className="flex flex-col items-center mb-16 space-y-4">
@@ -262,7 +268,6 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      {/* Floating Chatbot */}
       <ConstitutionChat />
     </div>
   );

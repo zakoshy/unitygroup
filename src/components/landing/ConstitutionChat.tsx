@@ -2,22 +2,28 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react";
-import { doc, onSnapshot } from "firebase/firestore";
+import { doc, onSnapshot, getDoc, setDoc, increment } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { MessageCircle, X, Send, Sparkles, Loader2, Info } from "lucide-react";
+import { MessageCircle, X, Send, Sparkles, Loader2, Info, AlertTriangle } from "lucide-react";
 import { askConstitution } from "@/ai/flows/constitution-chat";
+import { useAuth } from "@/context/AuthContext";
 
 export default function ConstitutionChat() {
+  const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [messages, setMessages] = useState<{ role: 'user' | 'ai', content: string }[]>([]);
   const [isApproved, setIsApproved] = useState(false);
   const [constitutionText, setConstitutionText] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isRateLimited, setIsRateLimited] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  
+  // Debounce timeout ref
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(doc(db, "system", "constitution"), (docSnap) => {
@@ -36,27 +42,69 @@ export default function ConstitutionChat() {
     }
   }, [messages]);
 
+  const checkRateLimit = async () => {
+    if (!user) return true; // Default allow for guest (or restrict further if needed)
+    
+    const limitRef = doc(db, "chatLimits", user.uid);
+    const limitSnap = await getDoc(limitRef);
+    const now = Date.now();
+    const oneDay = 24 * 60 * 60 * 1000;
+
+    if (limitSnap.exists()) {
+      const data = limitSnap.data();
+      if (now - data.lastReset > oneDay) {
+        // Reset count if 24h passed
+        await setDoc(limitRef, { count: 1, lastReset: now });
+        return true;
+      }
+      if (data.count >= 10) {
+        setIsRateLimited(true);
+        return false;
+      }
+      // Increment count
+      await setDoc(limitRef, { count: increment(1) }, { merge: true });
+      return true;
+    } else {
+      // Initialize limit doc
+      await setDoc(limitRef, { count: 1, lastReset: now });
+      return true;
+    }
+  };
+
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!query.trim()) return;
+    if (!query.trim() || loading || isRateLimited) return;
 
-    const userMessage = query;
+    // Basic client-side debouncing to avoid double clicks
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    
+    setLoading(true);
+    const userMessage = query.trim();
     setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
     setQuery("");
 
+    // check security approval
     if (!isApproved) {
       setMessages(prev => [...prev, { role: 'ai', content: "Waiting for chairperson approval for it to be ready. Please check back later." }]);
+      setLoading(false);
       return;
     }
 
-    setLoading(true);
+    // Server-side rate limit check (simulated via Firestore)
+    const canChat = await checkRateLimit();
+    if (!canChat) {
+      setMessages(prev => [...prev, { role: 'ai', content: "You have reached your daily limit of 10 chats. Please try again in 24 hours." }]);
+      setLoading(false);
+      return;
+    }
+
     try {
       const { answer } = await askConstitution({ 
         question: userMessage, 
         constitutionText 
       });
       setMessages(prev => [...prev, { role: 'ai', content: answer }]);
-    } catch (error) {
+    } catch (error: any) {
       setMessages(prev => [...prev, { role: 'ai', content: "I'm having trouble processing that right now. Please try again." }]);
     } finally {
       setLoading(false);
@@ -124,7 +172,13 @@ export default function ConstitutionChat() {
             {!isApproved && (
               <div className="mb-2 p-2 bg-amber-50 border border-amber-200 rounded-lg flex items-center gap-2">
                 <Info className="h-3 w-3 text-amber-600" />
-                <span className="text-[10px] font-bold text-amber-700 uppercase">Awaiting Approval</span>
+                <span className="text-[10px] font-bold text-amber-700 uppercase tracking-tighter">Awaiting Approval</span>
+              </div>
+            )}
+            {isRateLimited && (
+              <div className="mb-2 p-2 bg-destructive/10 border border-destructive/20 rounded-lg flex items-center gap-2">
+                <AlertTriangle className="h-3 w-3 text-destructive" />
+                <span className="text-[10px] font-bold text-destructive uppercase tracking-tighter">Daily Limit Reached</span>
               </div>
             )}
             <form onSubmit={handleSend} className="flex gap-2">
@@ -132,9 +186,10 @@ export default function ConstitutionChat() {
                 placeholder="Ask a question..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                disabled={isRateLimited || loading}
                 className="rounded-xl border-none bg-muted/50 focus-visible:ring-primary h-10 text-xs"
               />
-              <Button type="submit" size="icon" className="rounded-xl h-10 w-10 shrink-0" disabled={!query.trim() || loading}>
+              <Button type="submit" size="icon" className="rounded-xl h-10 w-10 shrink-0" disabled={!query.trim() || loading || isRateLimited}>
                 <Send className="h-4 w-4" />
               </Button>
             </form>

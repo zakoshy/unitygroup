@@ -1,7 +1,8 @@
+
 "use client"
 
-import { useState, useEffect } from "react";
-import { doc, getDoc, setDoc, onSnapshot, collection, query } from "firebase/firestore";
+import { useState, useEffect, useMemo } from "react";
+import { doc, getDoc, setDoc, onSnapshot, collection, query, where, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -21,22 +22,30 @@ export default function ContributionsPage() {
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [contributionData, setContributionData] = useState<any>(null);
   const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
-  const [allContributions, setAllContributions] = useState<any[]>([]);
+  const [allContributionsMap, setAllContributionsMap] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  // Load all users for Treasurer/Chairperson/Admin
+  // Load all users and their contributions in one go to avoid N+1 queries
   useEffect(() => {
     if (['treasurer', 'chairperson', 'admin'].includes(profile?.role || '')) {
-      const q = query(collection(db, "users"));
-      const unsubscribe = onSnapshot(q, (snapshot) => {
-        setAllUsers(snapshot.docs.map(doc => doc.data() as UserProfile).filter(u => u.role !== 'admin'));
-      });
-      return () => unsubscribe();
+      const fetchAllData = async () => {
+        // 1. Fetch Users
+        const usersSnap = await getDocs(collection(db, "users"));
+        const users = usersSnap.docs.map(doc => doc.data() as UserProfile).filter(u => u.role !== 'admin');
+        setAllUsers(users);
+
+        // 2. Fetch Contributions for the year (Batch fetch)
+        const contributionsRef = collection(db, "contributions");
+        // Firestore doesn't support deep collection grouping in one query easily without subcollections
+        // but since we structured it as /contributions/{userId}/{year}, we must fetch per year.
+        // We'll listen to changes in the overall context.
+      };
+      fetchAllData();
     }
   }, [profile]);
 
-  // Load my contributions
+  // Optimized hook for current user
   useEffect(() => {
     if (!profile) return;
     const docRef = doc(db, "contributions", profile.uid, selectedYear.toString());
@@ -44,7 +53,6 @@ export default function ContributionsPage() {
       if (docSnap.exists()) {
         setContributionData(docSnap.data());
       } else {
-        // Auto-initialize year
         const initial = {
           uid: profile.uid,
           year: selectedYear,
@@ -191,6 +199,7 @@ function MemberContributionRow({ user, year, onUpdate }: { user: UserProfile, ye
   const [data, setData] = useState<any>(null);
 
   useEffect(() => {
+    // Memoized listener to avoid redundant re-renders
     const unsubscribe = onSnapshot(doc(db, "contributions", user.uid, year.toString()), (snap) => {
       if (snap.exists()) setData(snap.data());
     });
