@@ -35,7 +35,7 @@ export default function SignupPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, email.trim(), password);
       const user = userCredential.user;
 
-      // 2. Determine Role based on specific admin email
+      // 2. Determine Role
       const role = email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() ? "admin" : "member";
 
       const userData = {
@@ -48,12 +48,10 @@ export default function SignupPage() {
         imageUrl: "",
       };
 
-      // 3. Create Firestore Document IMMEDIATELY
-      // We use a specific path to ensure it's stored correctly
+      // 3. Create Firestore Document
       await setDoc(doc(db, "users", user.uid), userData);
 
       // 4. Force Sign Out to clear session before login redirect
-      // This ensures the user has to login with their new credentials
       await signOut(auth);
 
       toast({
@@ -67,9 +65,10 @@ export default function SignupPage() {
       console.error("Signup error details:", error);
       toast({
         title: "Registration Failed",
-        description: error.message || "An error occurred during account creation. Please try again.",
+        description: error.message || "An error occurred during account creation.",
         variant: "destructive",
       });
+    } finally {
       setLoading(false);
     }
   };
@@ -143,8 +142,7 @@ export default function SignupPage() {
               </button>
             </div>
             <Button type="submit" className="w-full h-12 text-sm font-black uppercase tracking-widest rounded-xl shadow-xl shadow-primary/20 transition-all active:scale-95" disabled={loading}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              {loading ? "Creating Account..." : "Register Now"}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Register Now"}
             </Button>
           </form>
           <div className="mt-8 text-center space-y-4">

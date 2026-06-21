@@ -26,14 +26,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       if (firebaseUser) {
         const userRef = doc(db, "users", firebaseUser.uid);
-        // Using onSnapshot for real-time profile updates
         const unsubscribeProfile = onSnapshot(userRef, (docSnap) => {
           if (docSnap.exists()) {
             setProfile(docSnap.data() as UserProfile);
           } else {
             setProfile(null);
           }
-          // Always stop loading once we've checked for the profile
+          // Ensure loading is set to false regardless of whether doc exists
           setLoading(false);
         }, (error) => {
           console.error("Profile sync error:", error);
