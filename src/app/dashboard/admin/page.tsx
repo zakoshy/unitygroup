@@ -37,12 +37,23 @@ export default function AdminPage() {
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const userData = snapshot.docs.map(doc => doc.data() as UserProfile);
       setUsers(userData);
+    }, (error) => {
+      console.error("Admin user list sync error:", error);
     });
 
     return () => unsubscribe();
   }, [profile]);
 
   const handleRoleChange = async (uid: string, newRole: UserRole) => {
+    if (newRole === 'admin') {
+      toast({
+        title: "Action Restricted",
+        description: "The System Admin role cannot be assigned to other members.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
       await updateDoc(doc(db, "users", uid), {
         role: newRole
@@ -143,21 +154,22 @@ export default function AdminPage() {
                     <Select
                       defaultValue={user.role}
                       onValueChange={(val) => handleRoleChange(user.uid, val as UserRole)}
+                      disabled={user.role === 'admin'}
                     >
                       <SelectTrigger className="w-[140px] border-dashed">
                         <SelectValue placeholder="Role" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="member">Member</SelectItem>
-                        <SelectItem value="admin">Admin</SelectItem>
                         <SelectItem value="chairperson">Chairperson</SelectItem>
                         <SelectItem value="secretary">Secretary</SelectItem>
                         <SelectItem value="coordinator">Coordinator</SelectItem>
                         <SelectItem value="treasurer">Treasurer</SelectItem>
+                        <SelectItem value="admin" disabled>Admin</SelectItem>
                       </SelectContent>
                     </Select>
 
-                    {user.uid !== profile.uid && (
+                    {user.uid !== profile.uid && user.role !== 'admin' && (
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10">

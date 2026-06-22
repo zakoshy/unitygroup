@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { collection, query, onSnapshot, doc, getDoc, limit } from "firebase/firestore";
+import { collection, query, onSnapshot, doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Users, Wallet, Calendar, FileText, Vote, Plus, ArrowUpRight, ShieldCheck, UserCircle, Settings, Loader2, AlertCircle } from "lucide-react";
@@ -32,11 +32,16 @@ export default function DashboardHome() {
 
     const unsubUsers = onSnapshot(usersQuery, (snap) => {
       setStats(prev => ({ ...prev, activeMembers: snap.size }));
-      // Asset calculation can be expensive, so we only do it when users change
-      calculateAssets(snap.docs);
+      
+      // ONLY attempt to calculate total assets if the user has appropriate roles
+      // This prevents "Missing or insufficient permissions" errors for regular members
+      const hasFinancialAccess = ['admin', 'treasurer', 'chairperson'].includes(profile.role);
+      if (hasFinancialAccess) {
+        calculateAssets(snap.docs);
+      }
     }, (err) => {
-      console.error("Users listener error:", err);
-      setError("Connectivity issue detected. Retrying...");
+      console.warn("Users listener permission note:", err.message);
+      // We don't set a hard error here as the UI can still show partial data
     });
 
     const unsubEvents = onSnapshot(eventsQuery, (snap) => {
@@ -67,7 +72,7 @@ export default function DashboardHome() {
         
         setStats(prev => ({ ...prev, totalAssets: total }));
       } catch (e) {
-        console.warn("Asset calculation deferred:", e);
+        console.warn("Asset calculation deferred or restricted:", e);
       }
     };
 
@@ -140,7 +145,13 @@ export default function DashboardHome() {
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { title: "Total Assets", val: `KSH ${stats.totalAssets.toLocaleString()}`, sub: "Consolidated fund", icon: Wallet, border: "border-l-primary" },
+          { 
+            title: "Total Assets", 
+            val: ['admin', 'treasurer', 'chairperson'].includes(profile.role) ? `KSH ${stats.totalAssets.toLocaleString()}` : "Restricted", 
+            sub: "Consolidated fund", 
+            icon: Wallet, 
+            border: "border-l-primary" 
+          },
           { title: "Active Members", val: stats.activeMembers.toString(), sub: "Registered profiles", icon: Users, border: "border-l-secondary" },
           { title: "Upcoming Sessions", val: stats.upcomingSessions.toString(), sub: "Next 30 days", icon: Calendar, border: "border-l-primary" },
           { title: "Knowledge Base", val: "AI Ready", sub: "Constitution bot active", icon: Vote, border: "border-l-secondary" }
