@@ -28,7 +28,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         // If user is logged in, listen for their profile document
         const userRef = doc(db, "users", firebaseUser.uid);
         
-        // Use onSnapshot for real-time profile syncing which is more resilient to network lag
+        // Use onSnapshot for real-time profile syncing
         const unsubscribeProfile = onSnapshot(userRef, (docSnap) => {
           if (docSnap.exists()) {
             setProfile(docSnap.data() as UserProfile);
@@ -36,12 +36,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             console.warn("User authenticated but profile doc not yet available in Firestore.");
             setProfile(null);
           }
-          // Crucial: Set loading to false once the listener has fired once
+          // Set loading to false once the listener has fired once (success or missing)
           setLoading(false);
         }, (error) => {
-          // If Firestore fails (e.g., "offline" or permissions), still allow the app to proceed
-          // so the user isn't stuck on a loading screen.
           console.error("Profile sync error:", error);
+          // Even on error, we must set loading to false to prevent a blank hang
           setLoading(false);
         });
         
