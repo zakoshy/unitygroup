@@ -1,4 +1,3 @@
-
 "use client"
 
 import Link from "next/link";
@@ -16,7 +15,7 @@ import {
   Menu,
   ChevronLeft,
   ChevronRight,
-  UserCircle
+  PieChart
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { auth } from "@/lib/firebase";
@@ -28,6 +27,7 @@ import { useState, useEffect } from "react";
 const navItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ['member', 'admin', 'chairperson', 'secretary', 'coordinator', 'treasurer'] },
   { name: "Profile", href: "/dashboard/profile", icon: User, roles: ['member', 'admin', 'chairperson', 'secretary', 'coordinator', 'treasurer'] },
+  { name: "Shares", href: "/dashboard/shares", icon: PieChart, roles: ['admin'] },
   { name: "Executive Portal", href: "/dashboard/chairperson", icon: ShieldCheck, roles: ['chairperson', 'admin'] },
   { name: "Contributions", href: "/dashboard/contributions", icon: Wallet, roles: ['member', 'admin', 'chairperson', 'secretary', 'coordinator', 'treasurer'] },
   { name: "Minutes", href: "/dashboard/minutes", icon: FileText, roles: ['member', 'admin', 'chairperson', 'secretary', 'coordinator', 'treasurer'] },
@@ -42,7 +42,6 @@ export default function DashboardSidebar() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  // Sync state with local storage for persistence
   useEffect(() => {
     const saved = localStorage.getItem("sidebar-collapsed");
     if (saved) setIsCollapsed(saved === "true");
@@ -52,7 +51,6 @@ export default function DashboardSidebar() {
     const newState = !isCollapsed;
     setIsCollapsed(newState);
     localStorage.setItem("sidebar-collapsed", String(newState));
-    // Dispatch custom event for layout adjustment
     window.dispatchEvent(new CustomEvent('sidebar-toggle', { detail: newState }));
   };
 
@@ -136,24 +134,22 @@ export default function DashboardSidebar() {
           </div>
         )}
         
-        <Button 
-          variant="ghost" 
+        <button 
           className={cn(
-            "w-full justify-start text-white/80 hover:bg-white/10 hover:text-white gap-4 px-4 py-3 h-auto font-black rounded-xl transition-all",
+            "w-full flex items-center justify-start text-white/80 hover:bg-white/10 hover:text-white gap-4 px-4 py-3 h-auto font-black rounded-xl transition-all bg-transparent border-none cursor-pointer",
             !mobile && isCollapsed && "justify-center px-0"
           )} 
           onClick={handleLogout}
         >
           <LogOut className="h-5 w-5 text-white/60" />
           {!mobile && isCollapsed ? null : <span className="uppercase tracking-widest text-[10px]">Logout</span>}
-        </Button>
+        </button>
       </div>
 
-      {/* Toggle Button for Desktop */}
       {!mobile && (
         <button 
           onClick={toggleSidebar}
-          className="absolute -right-3 top-20 bg-secondary text-primary p-1 rounded-full shadow-lg border-2 border-white hover:scale-110 transition-transform hidden lg:flex items-center justify-center z-50"
+          className="absolute -right-3 top-20 bg-secondary text-primary p-1 rounded-full shadow-lg border-2 border-white hover:scale-110 transition-transform hidden lg:flex items-center justify-center z-50 cursor-pointer"
         >
           {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>
